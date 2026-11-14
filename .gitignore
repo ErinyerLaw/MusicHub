@@ -14,3 +14,7 @@ id_rsa*
 id_ed25519*
 .DS_Store
 Thumbs.db
+
+# Presentation and defense materials are kept separately from the source repository.
+/docs/*
+!/docs/failover.md

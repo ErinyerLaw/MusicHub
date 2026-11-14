@@ -1,3 +1,0 @@
-GET /api/catalog/hello
-HTTP 200
-{"message":"Hello, MusicHub!","service":"catalog"}

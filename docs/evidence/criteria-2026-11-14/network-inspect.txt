@@ -1,7 +1,0 @@
-docker network inspect musichub_*
-musichub_ingress   internal=False 172.30.65.0/24
-musichub_edge      internal=True  172.30.60.0/24
-musichub_api       internal=True  172.30.61.0/24
-musichub_db        internal=True  172.30.62.0/24
-musichub_cache     internal=True  172.30.63.0/24
-musichub_mq        internal=True  172.30.64.0/24
