@@ -1,0 +1,16 @@
+docker compose -f compose.yaml -f compose.ha.yaml stop worker
+exit_code=0
+ Container musichub-worker-1 Stopping 
+ Container musichub-worker-1 Stopped 
+
+POST /api/playlists/playlists/7/tracks/10
+HTTP 201
+{"playlist_id":7,"track_id":10,"statistics":"pending"}
+
+docker compose -f compose.yaml -f compose.ha.yaml exec -T rabbit1 rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+exit_code=0
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+musichub.events	1	0	0
+musichub.dead	0	0	0

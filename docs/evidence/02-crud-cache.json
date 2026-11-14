@@ -1,0 +1,69 @@
+{
+  "captured_utc": "2026-11-11T13:02:34.046336+00:00",
+  "records": [
+    {
+      "utc": "2026-11-11T13:02:33.507284+00:00",
+      "http": "POST /api/catalog/tracks",
+      "status": 201,
+      "x_cache": null,
+      "body": "{\"id\":5,\"title\":\"Защита MusicHub\",\"artist\":\"Учебный ансамбль\",\"genre\":\"Electronic\",\"duration_seconds\":180}"
+    },
+    {
+      "utc": "2026-11-11T13:02:33.523506+00:00",
+      "http": "GET /api/catalog/tracks?q=5-cache-no-match",
+      "status": 200,
+      "x_cache": "MISS",
+      "body": "[]"
+    },
+    {
+      "utc": "2026-11-11T13:02:33.526437+00:00",
+      "http": "GET /api/catalog/tracks?q=5-cache-no-match",
+      "status": 200,
+      "x_cache": "HIT",
+      "body": "[]"
+    },
+    {
+      "utc": "2026-11-11T13:02:33.545711+00:00",
+      "http": "PUT /api/catalog/tracks/5",
+      "status": 200,
+      "x_cache": null,
+      "body": "{\"id\":5,\"title\":\"MusicHub · Demo\",\"artist\":\"Учебный ансамбль\",\"genre\":\"Electronic\",\"duration_seconds\":180}"
+    },
+    {
+      "utc": "2026-11-11T13:02:33.568258+00:00",
+      "http": "GET /api/catalog/tracks?q=MusicHub",
+      "status": 200,
+      "x_cache": "MISS",
+      "body": "[{\"id\":5,\"title\":\"MusicHub · Demo\",\"artist\":\"Учебный ансамбль\",\"genre\":\"Electronic\",\"duration_seconds\":180}]"
+    },
+    {
+      "utc": "2026-11-11T13:02:33.583008+00:00",
+      "http": "GET /api/catalog/tracks/5",
+      "status": 200,
+      "x_cache": null,
+      "body": "{\"id\":5,\"title\":\"MusicHub · Demo\",\"artist\":\"Учебный ансамбль\",\"genre\":\"Electronic\",\"duration_seconds\":180}"
+    },
+    {
+      "utc": "2026-11-11T13:02:33.600151+00:00",
+      "http": "POST /api/catalog/tracks",
+      "status": 201,
+      "x_cache": null,
+      "body": "{\"id\":6,\"title\":\"Delete check\",\"artist\":\"Учебный ансамбль\",\"genre\":\"Electronic\",\"duration_seconds\":180}"
+    },
+    {
+      "utc": "2026-11-11T13:02:33.617837+00:00",
+      "http": "DELETE /api/catalog/tracks/6",
+      "status": 204,
+      "x_cache": null,
+      "body": ""
+    },
+    {
+      "utc": "2026-11-11T13:02:34.046336+00:00",
+      "command": "docker compose exec -T postgres psql -U postgres -d musichub -c 'TABLE catalog.tracks'",
+      "exit_code": 0,
+      "stdout": " id |      title      |      artist      |   genre    | duration_seconds \n----+-----------------+------------------+------------+------------------\n  1 | Northern Lights | Demo Ensemble    | Ambient    |              215\n  2 | Circuit Breaker | Demo Ensemble    | Electronic |              189\n  3 | Quiet Morning   | Study Trio       | Jazz       |              246\n  5 | MusicHub В· Demo | РЈС‡РµР±РЅС‹Р№ Р°РЅСЃР°РјР±Р»СЊ | Electronic |              180\n(4 rows)\n\n",
+      "stderr": ""
+    }
+  ],
+  "observations": null
+}

@@ -1,0 +1,7 @@
+{
+  "samples": 100,
+  "successes": 100,
+  "availability_sli": 1.0,
+  "successful_p95_ms": 62.0,
+  "note": "Observed window only; not a 30-day SLO result"
+}

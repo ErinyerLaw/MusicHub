@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /app
+plugins: anyio-4.16.0
+collecting ... collected 23 items
+
+tests/test_contracts.py::test_admin_and_validation PASSED                [  4%]
+tests/test_contracts.py::test_cache_hit_does_not_query_db PASSED         [  8%]
+tests/test_contracts.py::test_cache_miss_writes_with_ttl_and_parameterized_search PASSED [ 13%]
+tests/test_contracts.py::test_redis_failure_falls_back PASSED            [ 17%]
+tests/test_contracts.py::test_update_commits_before_invalidation PASSED  [ 21%]
+tests/test_contracts.py::test_add_track_membership_and_outbox_same_transaction PASSED [ 26%]
+tests/test_contracts.py::test_duplicate_membership_rolls_back_without_event PASSED [ 30%]
+tests/test_contracts.py::test_malformed_events_rejected[data0] PASSED    [ 34%]
+tests/test_contracts.py::test_malformed_events_rejected[data1] PASSED    [ 39%]
+tests/test_contracts.py::test_malformed_events_rejected[data2] PASSED    [ 43%]
+tests/test_contracts.py::test_malformed_events_rejected[data3] PASSED    [ 47%]
+tests/test_contracts.py::test_malformed_events_rejected[data4] PASSED    [ 52%]
+tests/test_contracts.py::test_malformed_events_rejected[data5] PASSED    [ 56%]
+tests/test_contracts.py::test_malformed_events_rejected[data6] PASSED    [ 60%]
+tests/test_contracts.py::test_malformed_events_rejected[data7] PASSED    [ 65%]
+tests/test_contracts.py::test_worker_duplicate_does_not_increment PASSED [ 69%]
+tests/test_contracts.py::test_worker_acks_only_after_commit PASSED       [ 73%]
+tests/test_contracts.py::test_failed_db_does_not_ack PASSED              [ 78%]
+tests/test_contracts.py::test_poison_message_dead_letter PASSED          [ 82%]
+tests/test_contracts.py::test_publish_failure_keeps_outbox_pending PASSED [ 86%]
+tests/test_contracts.py::test_publish_uses_persistent_confirm_path PASSED [ 91%]
+tests/test_contracts.py::test_broker_dns_failure_tries_next_node PASSED  [ 95%]
+tests/test_stack.py::test_real_vertical_slice PASSED                     [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+------------------- generated xml file: /tmp/final-tests.xml -------------------
+======================== 23 passed, 1 warning in 1.33s =========================

@@ -1,0 +1,17 @@
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+musichub.events	1	0	0
+musichub.dead	0	0	0
+
+               event_id               | published | processed 
+--------------------------------------+-----------+-----------
+ a3287766-fdb6-48fd-ae3c-ce8d3ab831b7 | t         | t
+(1 row)
+
+
+ track_id | additions 
+----------+-----------
+       10 |         1
+(1 row)
+

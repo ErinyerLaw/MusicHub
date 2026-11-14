@@ -1,0 +1,69 @@
+# Use scripts/start-ha.sh on a fresh lab, not on a populated one-node queue.
+x-rabbit: &rabbit
+  image: rabbitmq:4.1-management-alpine
+  environment: &rabbit-env
+    RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-musichub}
+    RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:?Run init_env.py}
+    RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:?Run init_env.py}
+  healthcheck:
+    test: [CMD, rabbitmq-diagnostics, -q, ping]
+    interval: 5s
+    timeout: 5s
+    retries: 40
+  restart: unless-stopped
+services:
+  standby:
+    image: postgres:17-alpine
+    user: postgres
+    entrypoint: [sh, /standby.sh]
+    environment:
+      PGDATA: /var/lib/postgresql/data
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:?Run init_env.py}
+    volumes:
+      - standby:/var/lib/postgresql/data
+      - ./infrastructure/postgres/standby.sh:/standby.sh:ro
+    networks:
+      db: {ipv4_address: 172.30.62.11}
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d musichub']
+      interval: 3s
+      timeout: 3s
+      retries: 50
+    restart: unless-stopped
+  rabbit1:
+    volumes:
+      - ./infrastructure/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+  rabbit2:
+    <<: *rabbit
+    hostname: rabbit2
+    environment:
+      <<: *rabbit-env
+      RABBITMQ_NODENAME: rabbit@rabbit2
+    volumes:
+      - rabbit2:/var/lib/rabbitmq
+      - ./infrastructure/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    networks:
+      mq: {ipv4_address: 172.30.64.11}
+  rabbit3:
+    <<: *rabbit
+    hostname: rabbit3
+    environment:
+      <<: *rabbit-env
+      RABBITMQ_NODENAME: rabbit@rabbit3
+    volumes:
+      - rabbit3:/var/lib/rabbitmq
+      - ./infrastructure/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    networks:
+      mq: {ipv4_address: 172.30.64.12}
+  publisher:
+    environment:
+      MQ_HOSTS: rabbit1,rabbit2,rabbit3
+  worker:
+    environment:
+      MQ_HOSTS: rabbit1,rabbit2,rabbit3
+volumes:
+  standby:
+  rabbit2:
+  rabbit3:

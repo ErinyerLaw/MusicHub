@@ -1,0 +1,12 @@
+GET /api/catalog/health (allow)
+HTTP 200
+
+Catalog → Playlist:8000 (deny)
+exit_code=1
+ConnectionRefusedError: [Errno 111] Connection refused
+
+firewall-desktop.ps1 break
+GET /api/catalog/health → HTTP 502
+
+firewall-desktop.ps1 repair
+GET /api/catalog/health → HTTP 200

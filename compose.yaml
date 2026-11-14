@@ -1,0 +1,180 @@
+name: musichub
+x-app: &app
+  image: musichub-app:local
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+x-db-env: &db-env
+  DB_HOST: ${DB_HOST:-postgres}
+  DB_NAME: musichub
+x-db-ready: &db-ready
+  postgres: {condition: service_healthy}
+
+services:
+  gateway:
+    image: nginx:1.28-alpine
+    ports: ["127.0.0.1:8080:80"]
+    volumes: ["./infrastructure/nginx/gateway.conf:/etc/nginx/conf.d/default.conf:ro"]
+    networks:
+      ingress: {ipv4_address: 172.30.65.10}
+      edge: {ipv4_address: 172.30.60.10}
+      api: {ipv4_address: 172.30.61.10}
+    depends_on:
+      frontend: {condition: service_started}
+      catalog: {condition: service_healthy}
+      playlist: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1/health]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  frontend:
+    image: nginx:1.28-alpine
+    volumes: ["./services/frontend:/usr/share/nginx/html:ro"]
+    networks:
+      edge: {ipv4_address: 172.30.60.20}
+    restart: unless-stopped
+  catalog:
+    <<: *app
+    build: .
+    environment:
+      <<: *db-env
+      DB_USER: catalog_app
+      DB_PASSWORD: ${CATALOG_PASSWORD:?Run init_env.py}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run init_env.py}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Run init_env.py}
+    depends_on: *db-ready
+    networks:
+      api: {ipv4_address: 172.30.61.20}
+      db: {ipv4_address: 172.30.62.20}
+      cache: {ipv4_address: 172.30.63.20}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  playlist:
+    <<: *app
+    command: [uvicorn, app.playlist:app, --host, 0.0.0.0, --port, '8000']
+    environment:
+      <<: *db-env
+      DB_USER: playlist_app
+      DB_PASSWORD: ${PLAYLIST_PASSWORD:?Run init_env.py}
+      CATALOG_URL: http://catalog:8000
+    depends_on: *db-ready
+    networks:
+      api: {ipv4_address: 172.30.61.30}
+      db: {ipv4_address: 172.30.62.30}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  publisher:
+    <<: *app
+    command: [python, -m, app.publisher]
+    environment:
+      <<: *db-env
+      DB_USER: playlist_app
+      DB_PASSWORD: ${PLAYLIST_PASSWORD:?Run init_env.py}
+      RABBITMQ_USER: ${RABBITMQ_USER:-musichub}
+      RABBITMQ_PASS: ${RABBITMQ_PASS:?Run init_env.py}
+      MQ_HOSTS: ${MQ_HOSTS:-rabbit1}
+    depends_on:
+      <<: *db-ready
+      rabbit1: {condition: service_healthy}
+    networks:
+      db: {ipv4_address: 172.30.62.40}
+      mq: {ipv4_address: 172.30.64.40}
+  worker:
+    <<: *app
+    command: [python, -m, app.worker]
+    environment:
+      <<: *db-env
+      DB_USER: worker_app
+      DB_PASSWORD: ${WORKER_PASSWORD:?Run init_env.py}
+      RABBITMQ_USER: ${RABBITMQ_USER:-musichub}
+      RABBITMQ_PASS: ${RABBITMQ_PASS:?Run init_env.py}
+      MQ_HOSTS: ${MQ_HOSTS:-rabbit1}
+    depends_on:
+      <<: *db-ready
+      rabbit1: {condition: service_healthy}
+    networks:
+      db: {ipv4_address: 172.30.62.50}
+      mq: {ipv4_address: 172.30.64.50}
+  postgres:
+    image: postgres:17-alpine
+    command: [postgres, -c, wal_level=replica, -c, max_wal_senders=5, -c, wal_keep_size=256MB]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: musichub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run init_env.py}
+      CATALOG_PASSWORD: ${CATALOG_PASSWORD:?Run init_env.py}
+      PLAYLIST_PASSWORD: ${PLAYLIST_PASSWORD:?Run init_env.py}
+      WORKER_PASSWORD: ${WORKER_PASSWORD:?Run init_env.py}
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:?Run init_env.py}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./infrastructure/postgres/schema.sql:/schema.sql:ro
+    networks:
+      db: {ipv4_address: 172.30.62.10}
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d musichub']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  redis:
+    image: redis:7.4-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run init_env.py}
+    command: [sh, -c, 'exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory 64mb --maxmemory-policy allkeys-lru']
+    networks:
+      cache: {ipv4_address: 172.30.63.10}
+    restart: unless-stopped
+  rabbit1:
+    image: rabbitmq:4.1-management-alpine
+    hostname: rabbit1
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-musichub}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:?Run init_env.py}
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:?Run init_env.py}
+      RABBITMQ_NODENAME: rabbit@rabbit1
+    volumes: [rabbit1:/var/lib/rabbitmq]
+    networks:
+      mq: {ipv4_address: 172.30.64.10}
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+
+networks:
+  ingress:
+    ipam: {config: [{subnet: 172.30.65.0/24}]}
+  edge:
+    internal: true
+    ipam: {config: [{subnet: 172.30.60.0/24}]}
+  api:
+    internal: true
+    ipam: {config: [{subnet: 172.30.61.0/24}]}
+  db:
+    internal: true
+    ipam: {config: [{subnet: 172.30.62.0/24}]}
+  cache:
+    internal: true
+    ipam: {config: [{subnet: 172.30.63.0/24}]}
+  mq:
+    internal: true
+    ipam: {config: [{subnet: 172.30.64.0/24}]}
+volumes:
+  pgdata:
+  rabbit1:

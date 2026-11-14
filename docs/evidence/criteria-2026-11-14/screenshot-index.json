@@ -1,0 +1,142 @@
+[
+  {
+    "image": "hello.png",
+    "source": "Docker Desktop · 14.11.2026 · hello.txt",
+    "title": "Ответ API: hello-world"
+  },
+  {
+    "image": "hello-code.png",
+    "source": "Фрагмент исходного файла app/common.py",
+    "title": "Обработчик простейшего запроса"
+  },
+  {
+    "image": "deployment.png",
+    "source": "Docker Desktop · 14.11.2026 · deployment.txt",
+    "title": "Compose: конфигурация и работающие сервисы"
+  },
+  {
+    "image": "deployment-compact.png",
+    "source": "Docker Desktop · 14.11.2026 · вывод docker compose ps",
+    "title": "Работающие сервисы"
+  },
+  {
+    "image": "compose.png",
+    "source": "compose.yaml · исходный фрагмент, без подстановки секретов",
+    "title": "Файл развёртывания"
+  },
+  {
+    "image": "crud.png",
+    "source": "Реальные HTTP-ответы API · 14.11.2026 · crud.txt",
+    "title": "INSERT → SELECT → UPDATE → DELETE"
+  },
+  {
+    "image": "crud-compact.png",
+    "source": "14.11.2026 · records.json · поля id и duration_seconds из ответов",
+    "title": "SQL CRUD через API"
+  },
+  {
+    "image": "crud-sql.png",
+    "source": "Реальный вывод psql · 14.11.2026 · crud-sql.txt",
+    "title": "SELECT после UPDATE"
+  },
+  {
+    "image": "schema.png",
+    "source": "infrastructure/postgres/schema.sql · исходный фрагмент",
+    "title": "SQL-файл создания схемы"
+  },
+  {
+    "image": "schema-short.png",
+    "source": "infrastructure/postgres/schema.sql · строки 1–11",
+    "title": "Создание схем и таблицы каталога"
+  },
+  {
+    "image": "schema-tables.png",
+    "source": "Реальный SELECT pg_tables · 14.11.2026",
+    "title": "Созданные таблицы"
+  },
+  {
+    "image": "redis.png",
+    "source": "Реальные HTTP-ответы и GET/TTL Redis · 14.11.2026 · redis.txt",
+    "title": "Чтение и запись кэша Redis"
+  },
+  {
+    "image": "queue-paused.png",
+    "source": "Реальный вывод и HTTP-ответ · 14.11.2026 · queue-paused.txt",
+    "title": "Публикация: Worker остановлен"
+  },
+  {
+    "image": "queue-processed.png",
+    "source": "Реальный вывод RabbitMQ и psql · 14.11.2026 · queue-processed.txt",
+    "title": "Потребление: Worker запущен"
+  },
+  {
+    "image": "queue-compact.png",
+    "source": "14.11.2026 · выбранные строки RabbitMQ и psql · records.json",
+    "title": "Публикация и потребление"
+  },
+  {
+    "image": "network-inspect.png",
+    "source": "docker network inspect: имена, Internal и Subnet · 14.11.2026",
+    "title": "Изоляция сетевых сегментов"
+  },
+  {
+    "image": "firewall.png",
+    "source": "Docker Desktop · Linux namespace dockerd · 14.11.2026 · desktop-firewall-checks.json",
+    "title": "Разрешение, запрет и восстановление связи"
+  },
+  {
+    "image": "firewall-full-1.png",
+    "source": "Полный файл desktop-firewall-full.txt · Docker Desktop WSL 2 · 14.11.2026",
+    "title": "Все правила IPv4/IPv6 · строки 1–27"
+  },
+  {
+    "image": "firewall-full-2.png",
+    "source": "Полный файл desktop-firewall-full.txt · Docker Desktop WSL 2 · 14.11.2026",
+    "title": "Все правила IPv4/IPv6 · строки 28–54"
+  },
+  {
+    "image": "firewall-full-3.png",
+    "source": "Полный файл desktop-firewall-full.txt · Docker Desktop WSL 2 · 14.11.2026",
+    "title": "Все правила IPv4/IPv6 · строки 55–81"
+  },
+  {
+    "image": "firewall-full-4.png",
+    "source": "Полный файл desktop-firewall-full.txt · Docker Desktop WSL 2 · 14.11.2026",
+    "title": "Все правила IPv4/IPv6 · строки 82–108"
+  },
+  {
+    "image": "firewall-full-5.png",
+    "source": "Полный файл desktop-firewall-full.txt · Docker Desktop WSL 2 · 14.11.2026",
+    "title": "Все правила IPv4/IPv6 · строки 109–135"
+  },
+  {
+    "image": "firewall-full-6.png",
+    "source": "Полный файл desktop-firewall-full.txt · Docker Desktop WSL 2 · 14.11.2026",
+    "title": "Все правила IPv4/IPv6 · строки 136–162"
+  },
+  {
+    "image": "firewall-full-7.png",
+    "source": "Полный файл desktop-firewall-full.txt · Docker Desktop WSL 2 · 14.11.2026",
+    "title": "Все правила IPv4/IPv6 · строки 163–170"
+  },
+  {
+    "image": "postgres-before.png",
+    "source": "Сохранённый вывод · Linux VM · 11.11.2026 · 11-postgres-ha.json",
+    "title": "Primary: работа, авария, недоступность"
+  },
+  {
+    "image": "postgres-after.png",
+    "source": "Сохранённый вывод · Linux VM · 11.11.2026 · 11-postgres-ha.json",
+    "title": "Standby: promotion и успешная запись"
+  },
+  {
+    "image": "rabbit-ha.png",
+    "source": "Linux VM · 11.11.2026 · 10-rabbit-ha.json · поля Node Name/Raft State из quorum_status",
+    "title": "Отказ лидера RabbitMQ"
+  },
+  {
+    "image": "backup.png",
+    "source": "Linux VM · 11.11.2026 · 08-backup-restore.json · выбранные поля результата verify",
+    "title": "Резервная копия и восстановление"
+  }
+]

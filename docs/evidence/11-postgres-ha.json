@@ -1,0 +1,105 @@
+{
+  "records": [
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T postgres psql -U postgres -d musichub -c \"SELECT application_name,state,sync_state FROM pg_stat_replication\"",
+      "exit_code": 0,
+      "stdout": " application_name |   state   | sync_state \n------------------+-----------+------------\n walreceiver      | streaming | async\n(1 row)\n\n",
+      "stderr": "",
+      "utc": "2026-11-11T13:13:36.329217+00:00"
+    },
+    {
+      "http": "POST /api/catalog/tracks",
+      "status": 201,
+      "body": "{\"id\":11,\"title\":\"Before primary failure\",\"artist\":\"Test\",\"genre\":\"Lab\",\"duration_seconds\":60}",
+      "utc": "2026-11-11T13:13:36.583551+00:00"
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T standby psql -U postgres -d musichub -At -c \"SELECT count(*) FROM catalog.tracks WHERE id=11\"",
+      "exit_code": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "utc": "2026-11-11T13:13:38.327648+00:00"
+    },
+    {
+      "command": "docker update --restart=no \"$(docker compose ps -q postgres)\"",
+      "exit_code": 0,
+      "stdout": "6a07b84edb98698a2722d0e6870447d62a02d9aa80e2cc3e9675350fb2105f70\n",
+      "stderr": "",
+      "utc": "2026-11-11T13:13:39.609916+00:00"
+    },
+    {
+      "command": "docker compose kill -s SIGKILL postgres",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": " Container musichub-postgres-1  Killing\n Container musichub-postgres-1  Killed\n",
+      "utc": "2026-11-11T13:13:42.441185+00:00"
+    },
+    {
+      "command": "docker inspect musichub-postgres-1 --format \"{{.State.Status}}\"",
+      "exit_code": 0,
+      "stdout": "exited\n",
+      "stderr": "",
+      "utc": "2026-11-11T13:13:43.037879+00:00"
+    },
+    {
+      "http": "GET /api/catalog/health",
+      "status": 503,
+      "body": "{\"detail\":\"БД недоступна\"}",
+      "utc": "2026-11-11T13:13:43.137616+00:00"
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T standby pg_ctl -D /var/lib/postgresql/data promote",
+      "exit_code": 0,
+      "stdout": "waiting for server to promote.... done\nserver promoted\n",
+      "stderr": "",
+      "utc": "2026-11-11T13:13:44.811534+00:00"
+    },
+    {
+      "command": "sed -i 's/^DB_HOST=.*/DB_HOST=standby/' .env",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "utc": "2026-11-11T13:13:45.367476+00:00"
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml up -d --no-deps --force-recreate --wait catalog playlist publisher worker",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": " Container musichub-playlist-1  Recreate\n Container musichub-publisher-1  Recreate\n Container musichub-worker-1  Recreate\n Container musichub-catalog-1  Recreate\n Container musichub-worker-1  Recreated\n Container musichub-catalog-1  Recreated\n Container musichub-playlist-1  Recreated\n Container musichub-publisher-1  Recreated\n Container musichub-playlist-1  Starting\n Container musichub-publisher-1  Starting\n Container musichub-worker-1  Starting\n Container musichub-catalog-1  Starting\n Container musichub-worker-1  Started\n Container musichub-playlist-1  Started\n Container musichub-publisher-1  Started\n Container musichub-catalog-1  Started\n Container musichub-catalog-1  Waiting\n Container musichub-playlist-1  Waiting\n Container musichub-publisher-1  Waiting\n Container musichub-worker-1  Waiting\n Container musichub-worker-1  Healthy\n Container musichub-publisher-1  Healthy\n Container musichub-catalog-1  Healthy\n Container musichub-playlist-1  Healthy\n",
+      "utc": "2026-11-11T13:14:17.632086+00:00"
+    },
+    {
+      "http": "POST /api/catalog/tracks",
+      "status": 201,
+      "body": "{\"id\":41,\"title\":\"After promotion\",\"artist\":\"Test\",\"genre\":\"Lab\",\"duration_seconds\":60}",
+      "utc": "2026-11-11T13:14:17.686604+00:00"
+    },
+    {
+      "http": "GET /api/catalog/tracks/11",
+      "status": 200,
+      "body": "{\"id\":11,\"title\":\"Before primary failure\",\"artist\":\"Test\",\"genre\":\"Lab\",\"duration_seconds\":60}",
+      "utc": "2026-11-11T13:14:17.713574+00:00"
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T standby psql -U postgres -d musichub -c \"SELECT pg_is_in_recovery()\"",
+      "exit_code": 0,
+      "stdout": " pg_is_in_recovery \n-------------------\n f\n(1 row)\n\n",
+      "stderr": "",
+      "utc": "2026-11-11T13:14:18.506945+00:00"
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml ps -a",
+      "exit_code": 0,
+      "stdout": "NAME                   IMAGE                            COMMAND                  SERVICE     CREATED          STATUS                        PORTS\nmusichub-catalog-1     musichub-app:local               \"uvicorn app.catalogвЂ¦\"   catalog     33 seconds ago   Up 24 seconds (healthy)       \nmusichub-frontend-1    nginx:1.28-alpine                \"/docker-entrypoint.вЂ¦\"   frontend    18 minutes ago   Up 12 minutes                 80/tcp\nmusichub-gateway-1     nginx:1.28-alpine                \"/docker-entrypoint.вЂ¦\"   gateway     12 minutes ago   Up 11 minutes (healthy)       127.0.0.1:8080->80/tcp\nmusichub-playlist-1    musichub-app:local               \"uvicorn app.playlisвЂ¦\"   playlist    33 seconds ago   Up 24 seconds (healthy)       \nmusichub-postgres-1    postgres:17-alpine               \"docker-entrypoint.sвЂ¦\"   postgres    18 minutes ago   Exited (137) 37 seconds ago   \nmusichub-publisher-1   musichub-app:local               \"python -m app.publiвЂ¦\"   publisher   33 seconds ago   Up 24 seconds                 \nmusichub-rabbit1-1     rabbitmq:4.1-management-alpine   \"docker-entrypoint.sвЂ¦\"   rabbit1     11 minutes ago   Up 3 minutes (healthy)        4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp\nmusichub-rabbit2-1     rabbitmq:4.1-management-alpine   \"docker-entrypoint.sвЂ¦\"   rabbit2     11 minutes ago   Up 11 minutes (healthy)       4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp\nmusichub-rabbit3-1     rabbitmq:4.1-management-alpine   \"docker-entrypoint.sвЂ¦\"   rabbit3     11 minutes ago   Up About a minute (healthy)   4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp\nmusichub-redis-1       redis:7.4-alpine                 \"docker-entrypoint.sвЂ¦\"   redis       18 minutes ago   Up 11 minutes                 6379/tcp\nmusichub-standby-1     postgres:17-alpine               \"sh /standby.sh\"         standby     11 minutes ago   Up 11 minutes (healthy)       5432/tcp\nmusichub-worker-1      musichub-app:local               \"python -m app.worker\"   worker      33 seconds ago   Up 24 seconds                 \n",
+      "stderr": "",
+      "utc": "2026-11-11T13:14:19.446456+00:00"
+    }
+  ],
+  "observations": {
+    "observed_recovery_to_successful_write_seconds": 38.062,
+    "pre_failure_marker_id": 11,
+    "post_promotion_marker_id": 41,
+    "lost_confirmed_marker_count": 0,
+    "note": "Marker was deliberately confirmed on standby before kill. This does not prove general RPO=0."
+  }
+}

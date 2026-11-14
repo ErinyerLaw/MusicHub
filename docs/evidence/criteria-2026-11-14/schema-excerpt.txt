@@ -1,0 +1,22 @@
+infrastructure/postgres/schema.sql · lines 1–21
+CREATE SCHEMA catalog;
+CREATE SCHEMA playlist;
+CREATE SCHEMA statistics;
+
+CREATE TABLE catalog.tracks (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title varchar(120) NOT NULL CHECK (length(title)>0),
+    artist varchar(120) NOT NULL CHECK (length(artist)>0),
+    genre varchar(60) NOT NULL CHECK (length(genre)>0),
+    duration_seconds integer NOT NULL CHECK (duration_seconds BETWEEN 1 AND 36000)
+);
+CREATE TABLE playlist.playlists (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name varchar(120) NOT NULL CHECK (length(name)>0)
+);
+CREATE TABLE playlist.playlist_tracks (
+    playlist_id bigint NOT NULL REFERENCES playlist.playlists(id) ON DELETE CASCADE,
+    track_id bigint NOT NULL,
+    title_snapshot varchar(120) NOT NULL,
+    PRIMARY KEY (playlist_id,track_id)
+);

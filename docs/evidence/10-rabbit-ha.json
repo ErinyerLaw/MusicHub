@@ -1,0 +1,82 @@
+{
+  "records": [
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T rabbit1 rabbitmq-queues --formatter json quorum_status --vhost / musichub.events",
+      "exit_code": 0,
+      "stdout": "[\n{\"Node Name\":\"rabbit@rabbit1\",\"Raft State\":\"follower\",\"Membership\":\"voter\",\"Last Log Index\":41,\"Last Written\":41,\"Last Applied\":41,\"Commit Index\":41,\"Snapshot Index\":-1,\"Term\":4,\"Machine Version\":7}\n,{\"Node Name\":\"rabbit@rabbit2\",\"Raft State\":\"follower\",\"Membership\":\"voter\",\"Last Log Index\":41,\"Last Written\":41,\"Last Applied\":41,\"Commit Index\":41,\"Snapshot Index\":-1,\"Term\":4,\"Machine Version\":7}\n,{\"Node Name\":\"rabbit@rabbit3\",\"Raft State\":\"leader\",\"Membership\":\"voter\",\"Last Log Index\":41,\"Last Written\":41,\"Last Applied\":41,\"Commit Index\":41,\"Snapshot Index\":-1,\"Term\":4,\"Machine Version\":7}\n]\n",
+      "stderr": "",
+      "utc": "2026-11-11T13:12:29.685036+00:00"
+    },
+    {
+      "http": "POST /api/catalog/tracks",
+      "status": 201,
+      "body": "{\"id\":10,\"title\":\"Quorum HA check\",\"artist\":\"Test\",\"genre\":\"Lab\",\"duration_seconds\":60}",
+      "utc": "2026-11-11T13:12:29.731911+00:00"
+    },
+    {
+      "http": "POST /api/playlists/playlists",
+      "status": 201,
+      "body": "{\"id\":6,\"name\":\"RabbitMQ HA\"}",
+      "utc": "2026-11-11T13:12:29.770714+00:00"
+    },
+    {
+      "command": "docker update --restart=no \"$(docker compose -f compose.yaml -f compose.ha.yaml ps -q rabbit3)\"",
+      "exit_code": 0,
+      "stdout": "caf7763e040100b0ad7d19f699abd9ef587ef83458d1ba4353e9f29b17dd0ffd\n",
+      "stderr": "",
+      "utc": "2026-11-11T13:12:30.226123+00:00"
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml kill -s SIGKILL rabbit3",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": " Container musichub-rabbit3-1  Killing\n Container musichub-rabbit3-1  Killed\n",
+      "utc": "2026-11-11T13:12:31.015744+00:00"
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T rabbit1 rabbitmq-queues --formatter json quorum_status --vhost / musichub.events",
+      "exit_code": 0,
+      "stdout": "[\n{\"Node Name\":\"rabbit@rabbit1\",\"Raft State\":\"leader\",\"Membership\":\"voter\",\"Last Log Index\":43,\"Last Written\":43,\"Last Applied\":43,\"Commit Index\":43,\"Snapshot Index\":-1,\"Term\":5,\"Machine Version\":7}\n,{\"Node Name\":\"rabbit@rabbit2\",\"Raft State\":\"follower\",\"Membership\":\"voter\",\"Last Log Index\":43,\"Last Written\":43,\"Last Applied\":43,\"Commit Index\":43,\"Snapshot Index\":-1,\"Term\":5,\"Machine Version\":7}\n,{\"Node Name\":\"rabbit@rabbit3\",\"Raft State\":[\"nodedown\",\"rabbit@rabbit3\"],\"Membership\":\"\",\"LastLog Index\":\"\",\"Last Written\":\"\",\"Last Applied\":\"\",\"Commit Index\":\"\",\"Snapshot Index\":\"\",\"Term\":\"\",\"Machine Version\":\"\"}\n]\n",
+      "stderr": "",
+      "utc": "2026-11-11T13:12:36.023237+00:00"
+    },
+    {
+      "http": "POST /api/playlists/playlists/6/tracks/10",
+      "status": 201,
+      "body": "{\"playlist_id\":6,\"track_id\":10,\"statistics\":\"pending\"}",
+      "utc": "2026-11-11T13:12:36.095092+00:00"
+    },
+    {
+      "http": "GET /api/catalog/statistics",
+      "status": 200,
+      "body": "[{\"id\":5,\"title\":\"MusicHub · Demo\",\"artist\":\"Учебный ансамбль\",\"additions\":1},{\"id\":7,\"title\":\"Quorum HA check\",\"artist\":\"Test\",\"additions\":1},{\"id\":8,\"title\":\"Quorum HA check\",\"artist\":\"Test\",\"additions\":1},{\"id\":1,\"title\":\"Northern Lights\",\"artist\":\"Demo Ensemble\",\"additions\":0},{\"id\":2,\"title\":\"Circuit Breaker\",\"artist\":\"Demo Ensemble\",\"additions\":0},{\"id\":3,\"title\":\"Quiet Morning\",\"artist\":\"Study Trio\",\"additions\":0},{\"id\":9,\"title\":\"Quorum HA check\",\"artist\":\"Test\",\"additions\":0},{\"id\":10,\"title\":\"Quorum HA check\",\"artist\":\"Test\",\"additions\":0}]",
+      "utc": "2026-11-11T13:12:36.112782+00:00"
+    },
+    {
+      "http": "GET /api/catalog/statistics",
+      "status": 200,
+      "body": "[{\"id\":5,\"title\":\"MusicHub · Demo\",\"artist\":\"Учебный ансамбль\",\"additions\":1},{\"id\":7,\"title\":\"Quorum HA check\",\"artist\":\"Test\",\"additions\":1},{\"id\":8,\"title\":\"Quorum HA check\",\"artist\":\"Test\",\"additions\":1},{\"id\":10,\"title\":\"Quorum HA check\",\"artist\":\"Test\",\"additions\":1},{\"id\":1,\"title\":\"Northern Lights\",\"artist\":\"Demo Ensemble\",\"additions\":0},{\"id\":2,\"title\":\"Circuit Breaker\",\"artist\":\"Demo Ensemble\",\"additions\":0},{\"id\":3,\"title\":\"Quiet Morning\",\"artist\":\"Study Trio\",\"additions\":0},{\"id\":9,\"title\":\"Quorum HA check\",\"artist\":\"Test\",\"additions\":0}]",
+      "utc": "2026-11-11T13:12:37.136058+00:00"
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml ps -a",
+      "exit_code": 0,
+      "stdout": "NAME                   IMAGE                            COMMAND                  SERVICE     CREATED          STATUS                        PORTS\nmusichub-catalog-1     musichub-app:local               \"uvicorn app.catalogвЂ¦\"   catalog     2 minutes ago    Up 2 minutes (healthy)        \nmusichub-frontend-1    nginx:1.28-alpine                \"/docker-entrypoint.вЂ¦\"   frontend    17 minutes ago   Up 11 minutes                 80/tcp\nmusichub-gateway-1     nginx:1.28-alpine                \"/docker-entrypoint.вЂ¦\"   gateway     10 minutes ago   Up 9 minutes (healthy)        127.0.0.1:8080->80/tcp\nmusichub-playlist-1    musichub-app:local               \"uvicorn app.playlisвЂ¦\"   playlist    2 minutes ago    Up 2 minutes (healthy)        \nmusichub-postgres-1    postgres:17-alpine               \"docker-entrypoint.sвЂ¦\"   postgres    17 minutes ago   Up 11 minutes (healthy)       5432/tcp\nmusichub-publisher-1   musichub-app:local               \"python -m app.publiвЂ¦\"   publisher   2 minutes ago    Up 2 minutes                  \nmusichub-rabbit1-1     rabbitmq:4.1-management-alpine   \"docker-entrypoint.sвЂ¦\"   rabbit1     9 minutes ago    Up About a minute (healthy)   4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp\nmusichub-rabbit2-1     rabbitmq:4.1-management-alpine   \"docker-entrypoint.sвЂ¦\"   rabbit2     9 minutes ago    Up 9 minutes (healthy)        4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp\nmusichub-rabbit3-1     rabbitmq:4.1-management-alpine   \"docker-entrypoint.sвЂ¦\"   rabbit3     9 minutes ago    Exited (137) 6 seconds ago    \nmusichub-redis-1       redis:7.4-alpine                 \"docker-entrypoint.sвЂ¦\"   redis       17 minutes ago   Up 9 minutes                  6379/tcp\nmusichub-standby-1     postgres:17-alpine               \"sh /standby.sh\"         standby     9 minutes ago    Up 9 minutes (healthy)        5432/tcp\nmusichub-worker-1      musichub-app:local               \"python -m app.worker\"   worker      2 minutes ago    Up 2 minutes                  \n",
+      "stderr": "",
+      "utc": "2026-11-11T13:12:37.621620+00:00"
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml up -d --no-deps --wait rabbit3",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": " Container musichub-rabbit3-1  Starting\n Container musichub-rabbit3-1  Started\n Container musichub-rabbit3-1  Waiting\n Container musichub-rabbit3-1  Healthy\n",
+      "utc": "2026-11-11T13:12:49.499871+00:00"
+    }
+  ],
+  "observations": {
+    "event_processed_after_kill_seconds": 6.907,
+    "track_id": 10,
+    "killed_leader": "rabbit3",
+    "note": "Includes time spent collecting quorum status; single observed experiment"
+  }
+}

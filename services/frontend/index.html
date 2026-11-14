@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MusicHub — каталог и плейлисты</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header><a href="/" class="brand">◉ MusicHub</a><span>Музыкальная библиотека</span></header>
+<main>
+<section class="intro"><div><p class="eyebrow">КАТАЛОГ · ПЛЕЙЛИСТЫ</p><h1>Соберите свой ритм</h1><p>Находите композиции и сохраняйте их в плейлисты.</p></div><div class="record" aria-hidden="true"><div>MH</div></div></section>
+<div id="notice" role="status">Подключаемся к MusicHub…</div>
+<section class="workspace">
+<div>
+<div class="section-title"><h2>Каталог</h2></div>
+<form id="search"><input id="query" aria-label="Поиск" placeholder="Трек, исполнитель или жанр"><button>Найти</button></form>
+<div id="tracks" class="track-list"></div>
+<details><summary>Управление каталогом</summary>
+<p>Для управления каталогом введите токен администратора.</p>
+<label>Токен администратора<input id="token" type="password" autocomplete="off"></label>
+<form id="track-form" class="editor">
+<input name="title" required maxlength="120" placeholder="Название" aria-label="Название">
+<input name="artist" required maxlength="120" placeholder="Исполнитель" aria-label="Исполнитель">
+<input name="genre" required maxlength="60" placeholder="Жанр" aria-label="Жанр">
+<input name="duration_seconds" required type="number" min="1" max="36000" placeholder="Длительность, сек" aria-label="Длительность">
+<button>Добавить трек</button>
+</form></details>
+</div>
+<aside><h2>Мои плейлисты</h2>
+<form id="playlist-form"><input id="playlist-name" required maxlength="120" placeholder="Название плейлиста" aria-label="Название плейлиста"><button>Создать</button></form>
+<label>Текущий плейлист<select id="playlist-select"><option value="">Создайте плейлист</option></select></label>
+<div id="members" class="members"></div>
+<div class="section-title"><h2>Популярное</h2><button class="text-button" id="refresh-stats">Обновить</button></div>
+<p class="hint">По числу добавлений в плейлисты.</p>
+<ol id="statistics"></ol>
+</aside>
+</section>
+<footer>MusicHub</footer>
+</main><script src="app.js"></script></body></html>

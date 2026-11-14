@@ -1,0 +1,20 @@
+{
+  "captured_utc": "2026-11-11T13:02:44.156192+00:00",
+  "records": [
+    {
+      "utc": "2026-11-11T13:02:44.121827+00:00",
+      "command": "docker compose stop redis",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": " Container musichub-redis-1  Stopping\n Container musichub-redis-1  Stopped\n"
+    },
+    {
+      "utc": "2026-11-11T13:02:44.156192+00:00",
+      "http": "GET /api/catalog/tracks",
+      "status": 200,
+      "x_cache": "BYPASS",
+      "body": "[{\"id\":1,\"title\":\"Northern Lights\",\"artist\":\"Demo Ensemble\",\"genre\":\"Ambient\",\"duration_seconds\":215},{\"id\":2,\"title\":\"Circuit Breaker\",\"artist\":\"Demo Ensemble\",\"genre\":\"Electronic\",\"duration_seconds\":189},{\"id\":3,\"title\":\"Quiet Morning\",\"artist\":\"Study Trio\",\"genre\":\"Jazz\",\"duration_seconds\":246},{\"id\":5,\"title\":\"MusicHub · Demo\",\"artist\":\"Учебный ансамбль\",\"genre\":\"Electronic\",\"duration_seconds\":180}]"
+    }
+  ],
+  "observations": null
+}

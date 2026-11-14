@@ -1,0 +1,6 @@
+SELECT id,title,duration_seconds FROM catalog.tracks WHERE id=10
+ id |      title      | duration_seconds 
+----+-----------------+------------------
+ 10 | Criteria-072659 |               90
+(1 row)
+

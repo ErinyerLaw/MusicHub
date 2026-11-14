@@ -1,0 +1,16 @@
+ALLOWED
+curl -s -i http://127.0.0.1:8080/api/catalog/health
+exit_code=0
+HTTP/1.1 200 OK
+DENIED
+docker compose exec -T catalog python -c "import socket; socket.create_connection(('172.30.61.30',8000),2)"
+exit_code=1
+ConnectionRefusedError: [Errno 111] Connection refused
+BROKEN
+curl -s -i http://127.0.0.1:8080/api/catalog/health
+exit_code=0
+HTTP/1.1 502 Bad Gateway
+REPAIRED
+curl -s -i http://127.0.0.1:8080/api/catalog/health
+exit_code=0
+HTTP/1.1 200 OK

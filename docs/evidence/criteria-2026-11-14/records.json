@@ -1,0 +1,200 @@
+{
+  "captured_utc": "2026-11-14T07:27:09.252287+00:00",
+  "records": [
+    {
+      "utc": "2026-11-14T07:26:58.442117+00:00",
+      "http": "GET /api/catalog/hello",
+      "status": 200,
+      "x_cache": null,
+      "body": "{\"message\":\"Hello, MusicHub!\",\"service\":\"catalog\"}"
+    },
+    {
+      "utc": "2026-11-14T07:26:58.460881+00:00",
+      "http": "GET /api/playlists/hello",
+      "status": 200,
+      "x_cache": null,
+      "body": "{\"message\":\"Hello, MusicHub!\",\"service\":\"playlist\"}"
+    },
+    {
+      "utc": "2026-11-14T07:26:58.814962+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml config --quiet",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:26:59.230796+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml ps --format table {{.Service}}\t{{.State}}\t{{.Health}}",
+      "exit_code": 0,
+      "stdout": "SERVICE     STATE     <no value>\ncatalog     running   healthy\nfrontend    running   \ngateway     running   healthy\nplaylist    running   healthy\npostgres    running   healthy\npublisher   running   \nrabbit1     running   healthy\nrabbit2     running   healthy\nrabbit3     running   healthy\nredis       running   \nstandby     running   healthy\nworker      running   \n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:26:59.653646+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T postgres psql -U postgres -d musichub -c SELECT schemaname,tablename FROM pg_tables WHERE schemaname IN ('catalog','playlist','statistics') ORDER BY 1,2",
+      "exit_code": 0,
+      "stdout": " schemaname |    tablename     \n------------+------------------\n catalog    | tracks\n playlist   | outbox\n playlist   | playlist_tracks\n playlist   | playlists\n statistics | processed_events\n statistics | track_stats\n(6 rows)\n\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:26:59.690395+00:00",
+      "http": "POST /api/catalog/tracks",
+      "status": 201,
+      "x_cache": null,
+      "body": "{\"id\":10,\"title\":\"Criteria-072659\",\"artist\":\"MusicHub\",\"genre\":\"Ambient\",\"duration_seconds\":60}"
+    },
+    {
+      "utc": "2026-11-14T07:26:59.725847+00:00",
+      "http": "GET /api/catalog/tracks/10",
+      "status": 200,
+      "x_cache": null,
+      "body": "{\"id\":10,\"title\":\"Criteria-072659\",\"artist\":\"MusicHub\",\"genre\":\"Ambient\",\"duration_seconds\":60}"
+    },
+    {
+      "utc": "2026-11-14T07:26:59.759399+00:00",
+      "http": "PUT /api/catalog/tracks/10",
+      "status": 200,
+      "x_cache": null,
+      "body": "{\"id\":10,\"title\":\"Criteria-072659\",\"artist\":\"MusicHub\",\"genre\":\"Ambient\",\"duration_seconds\":90}"
+    },
+    {
+      "utc": "2026-11-14T07:27:00.160700+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T postgres psql -U postgres -d musichub -c SELECT id,title,duration_seconds FROM catalog.tracks WHERE id=10",
+      "exit_code": 0,
+      "stdout": " id |      title      | duration_seconds \n----+-----------------+------------------\n 10 | Criteria-072659 |               90\n(1 row)\n\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:27:00.189686+00:00",
+      "http": "GET /api/catalog/tracks?q=Criteria-072659",
+      "status": 200,
+      "x_cache": "MISS",
+      "body": "[{\"id\":10,\"title\":\"Criteria-072659\",\"artist\":\"MusicHub\",\"genre\":\"Ambient\",\"duration_seconds\":90}]"
+    },
+    {
+      "utc": "2026-11-14T07:27:00.208868+00:00",
+      "http": "GET /api/catalog/tracks?q=Criteria-072659",
+      "status": 200,
+      "x_cache": "HIT",
+      "body": "[{\"id\":10,\"title\":\"Criteria-072659\",\"artist\":\"MusicHub\",\"genre\":\"Ambient\",\"duration_seconds\":90}]"
+    },
+    {
+      "utc": "2026-11-14T07:27:00.986548+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T catalog python -",
+      "exit_code": 0,
+      "stdout": "KEY catalog:acaff89710b147e3a17624cea8391d29:5a257638b0747a07fe8ee10883fe88608ff3b5ed4c20b3e4628c9e00fc8421c7\nTTL 29\nGET [{\"id\": 10, \"title\": \"Criteria-072659\", \"artist\": \"MusicHub\", \"genre\": \"Ambient\", \"duration_seconds\": 90}]\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:27:01.028256+00:00",
+      "http": "POST /api/playlists/playlists",
+      "status": 201,
+      "x_cache": null,
+      "body": "{\"id\":7,\"name\":\"Проверка критериев 14.11\"}"
+    },
+    {
+      "utc": "2026-11-14T07:27:01.764800+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml stop worker",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": " Container musichub-worker-1 Stopping \n Container musichub-worker-1 Stopped \n"
+    },
+    {
+      "utc": "2026-11-14T07:27:01.858595+00:00",
+      "http": "POST /api/playlists/playlists/7/tracks/10",
+      "status": 201,
+      "x_cache": null,
+      "body": "{\"playlist_id\":7,\"track_id\":10,\"statistics\":\"pending\"}"
+    },
+    {
+      "utc": "2026-11-14T07:27:05.393099+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T rabbit1 rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers",
+      "exit_code": 0,
+      "stdout": "Timeout: 60.0 seconds ...\nListing queues for vhost / ...\nname\tmessages_ready\tmessages_unacknowledged\tconsumers\nmusichub.events\t1\t0\t0\nmusichub.dead\t0\t0\t0\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:27:05.968058+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml start worker",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": " Container musichub-postgres-1 Waiting \n Container musichub-rabbit1-1 Waiting \n Container musichub-postgres-1 Healthy \n Container musichub-rabbit1-1 Healthy \n Container musichub-worker-1 Starting \n Container musichub-worker-1 Started \n"
+    },
+    {
+      "utc": "2026-11-14T07:27:05.981965+00:00",
+      "http": "GET /api/catalog/statistics",
+      "status": 200,
+      "x_cache": null,
+      "body": "[{\"id\":1,\"title\":\"Northern Lights\",\"artist\":\"Demo Ensemble\",\"additions\":4},{\"id\":2,\"title\":\"Circuit Breaker\",\"artist\":\"Demo Ensemble\",\"additions\":1},{\"id\":3,\"title\":\"Quiet Morning\",\"artist\":\"Study Trio\",\"additions\":1},{\"id\":10,\"title\":\"Criteria-072659\",\"artist\":\"MusicHub\",\"additions\":0}]"
+    },
+    {
+      "utc": "2026-11-14T07:27:06.513384+00:00",
+      "http": "GET /api/catalog/statistics",
+      "status": 200,
+      "x_cache": null,
+      "body": "[{\"id\":1,\"title\":\"Northern Lights\",\"artist\":\"Demo Ensemble\",\"additions\":4},{\"id\":2,\"title\":\"Circuit Breaker\",\"artist\":\"Demo Ensemble\",\"additions\":1},{\"id\":3,\"title\":\"Quiet Morning\",\"artist\":\"Study Trio\",\"additions\":1},{\"id\":10,\"title\":\"Criteria-072659\",\"artist\":\"MusicHub\",\"additions\":1}]"
+    },
+    {
+      "utc": "2026-11-14T07:27:07.727545+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T rabbit1 rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers",
+      "exit_code": 0,
+      "stdout": "Timeout: 60.0 seconds ...\nListing queues for vhost / ...\nname\tmessages_ready\tmessages_unacknowledged\tconsumers\nmusichub.events\t1\t0\t0\nmusichub.dead\t0\t0\t0\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:27:08.197252+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T postgres psql -U postgres -d musichub -c SELECT o.event_id, o.published_at IS NOT NULL AS published, p.event_id IS NOT NULL AS processed FROM playlist.outbox o LEFT JOIN statistics.processed_events p USING(event_id) WHERE (o.payload->>'track_id')::bigint=10",
+      "exit_code": 0,
+      "stdout": "               event_id               | published | processed \n--------------------------------------+-----------+-----------\n a3287766-fdb6-48fd-ae3c-ce8d3ab831b7 | t         | t\n(1 row)\n\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:27:08.631420+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T postgres psql -U postgres -d musichub -c SELECT track_id,additions FROM statistics.track_stats WHERE track_id=10",
+      "exit_code": 0,
+      "stdout": " track_id | additions \n----------+-----------\n       10 |         1\n(1 row)\n\n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:27:08.665529+00:00",
+      "http": "DELETE /api/playlists/playlists/7/tracks/10",
+      "status": 204,
+      "x_cache": null,
+      "body": ""
+    },
+    {
+      "utc": "2026-11-14T07:27:08.679463+00:00",
+      "http": "DELETE /api/catalog/tracks/10",
+      "status": 204,
+      "x_cache": null,
+      "body": ""
+    },
+    {
+      "utc": "2026-11-14T07:27:08.710296+00:00",
+      "http": "GET /api/catalog/tracks/10",
+      "status": 404,
+      "x_cache": null,
+      "body": "{\"detail\":\"Трек не найден\"}"
+    },
+    {
+      "utc": "2026-11-14T07:27:09.071534+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml ps -q gateway",
+      "exit_code": 0,
+      "stdout": "9e8654fd902c388d6af99f8b6b314c9e17d2b0f5714f1217ce7024feb1e6e7bf\n",
+      "stderr": ""
+    },
+    {
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml ps --format {{.Service}} {{.State}} {{.Health}}",
+      "exit_code": 0,
+      "stdout": "catalog running healthy\nfrontend running \ngateway running healthy\nplaylist running healthy\npostgres running healthy\npublisher running \nrabbit1 running healthy\nrabbit2 running healthy\nrabbit3 running healthy\nredis running \nstandby running healthy\nworker running \n",
+      "stderr": ""
+    },
+    {
+      "utc": "2026-11-14T07:54:46.929823+00:00",
+      "command": "docker compose -f compose.yaml -f compose.ha.yaml exec -T rabbit1 rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers",
+      "exit_code": 0,
+      "stdout": "Timeout: 60.0 seconds ...\nListing queues for vhost / ...\nname\tmessages_ready\tmessages_unacknowledged\tconsumers\nmusichub.events\t0\t0\t1\nmusichub.dead\t0\t0\t0\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "firewallPages": 7,
+  "firewallLines": 170,
+  "firewallDate": "14.11.2026",
+  "firewallSource": "desktop-firewall-full.txt",
+  "firewallEnvironment": "Docker Desktop WSL 2"
+}

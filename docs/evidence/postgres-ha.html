@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>PostgreSQL: SIGKILL primary и promotion standby</title><style>*{box-sizing:border-box}body{margin:0;padding:36px 48px;background:#101a16;color:#eaf5ec;font:20px 'Segoe UI',sans-serif}h1{font-size:34px;margin:0 0 8px}header>p{color:#a7c0ae;margin:0 0 20px}section{border-top:1px solid #385140;padding:12px 0}h2{font:600 19px 'Segoe UI';margin:0 0 5px;overflow-wrap:anywhere}section p{font:16px 'Consolas';color:#b7f89b;margin:0 0 8px}pre{font:17px/1.4 Consolas,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}footer{margin-top:20px;color:#9ab29f;font-size:14px}</style><header><h1>PostgreSQL: SIGKILL primary и promotion standby</h1><p>Протокол реального запуска · 11.11.2026 · MusicHub / Ubuntu VM</p></header><section><h2>docker compose -f compose.yaml -f compose.ha.yaml exec -T postgres psql -U postgres -d musichub -c "SELECT application_name,state,sync_state FROM pg_stat_replication"</h2><p>   / exit 0</p><pre> application_name |   state   | sync_state 
+------------------+-----------+------------
+ walreceiver      | streaming | async
+(1 row)
+
+</pre></section><section><h2>POST /api/catalog/tracks</h2><p>HTTP 201  </p><pre>{"id":11,"title":"Before primary failure","artist":"Test","genre":"Lab","duration_seconds":60}</pre></section><section><h2>docker inspect musichub-postgres-1 --format "{{.State.Status}}"</h2><p>   / exit 0</p><pre>exited
+</pre></section><section><h2>GET /api/catalog/health</h2><p>HTTP 503  </p><pre>{"detail":"БД недоступна"}</pre></section><section><h2>docker compose -f compose.yaml -f compose.ha.yaml exec -T standby pg_ctl -D /var/lib/postgresql/data promote</h2><p>   / exit 0</p><pre>waiting for server to promote.... done
+server promoted
+</pre></section><section><h2>POST /api/catalog/tracks</h2><p>HTTP 201  </p><pre>{"id":41,"title":"After promotion","artist":"Test","genre":"Lab","duration_seconds":60}</pre></section><pre>{
+  "observed_recovery_to_successful_write_seconds": 38.062,
+  "pre_failure_marker_id": 11,
+  "post_promotion_marker_id": 41,
+  "lost_confirmed_marker_count": 0,
+  "note": "Marker was deliberately confirmed on standby before kill. This does not prove general RPO=0."
+}</pre><footer>Источник: 11-postgres-ha.json. Отображение сохранённых фактических ответов и логов.</footer>

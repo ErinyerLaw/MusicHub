@@ -1,0 +1,4 @@
+app/common.py
+    @app.get('/hello')
+    def hello():
+        return {'message': 'Hello, MusicHub!', 'service': service}

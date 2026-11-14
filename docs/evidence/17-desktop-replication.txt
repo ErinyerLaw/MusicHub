@@ -1,0 +1,10 @@
+ application_name |   state   | sync_state 
+------------------+-----------+------------
+ walreceiver      | streaming | async
+(1 row)
+
+ pg_is_in_recovery 
+-------------------
+ t
+(1 row)
+

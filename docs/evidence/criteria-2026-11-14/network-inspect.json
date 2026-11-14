@@ -1,0 +1,423 @@
+[
+    {
+        "Name": "musichub_ingress",
+        "Id": "860fe257b544e5e779a245fa7c5769033bc586dd423880fa7b5e943b43186571",
+        "Created": "2026-11-11T13:31:41.952101264Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.30.65.0/24",
+                    "Gateway": "172.30.65.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "c1e7c4716d4d211633625ab3a7983d9bab478e8f128dd937d02c8ac850445e33",
+            "com.docker.compose.network": "ingress",
+            "com.docker.compose.project": "musichub",
+            "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+            "9e8654fd902c388d6af99f8b6b314c9e17d2b0f5714f1217ce7024feb1e6e7bf": {
+                "Name": "musichub-gateway-1",
+                "EndpointID": "3a4f68a28f6e4c0b653c1fbc041a262a5ad4f33a5b8f1760a239c66da2a6a247",
+                "MacAddress": "1e:42:d6:a1:12:79",
+                "IPv4Address": "172.30.65.10/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.30.65.0/24": {
+                        "IPsInUse": 4,
+                        "DynamicIPsAvailable": 252
+                    }
+                }
+            }
+        }
+    },
+    {
+        "Name": "musichub_edge",
+        "Id": "98fd72745362d7c89328832d2b35f6471558c4c1688cd3fe52c71deccfdad61e",
+        "Created": "2026-11-11T13:31:41.957872512Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.30.60.0/24",
+                    "Gateway": "172.30.60.1"
+                }
+            ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "b16a1ea62e666979a26b681dc5fd2aff650fbfc94a470e05d215c42446ebec71",
+            "com.docker.compose.network": "edge",
+            "com.docker.compose.project": "musichub",
+            "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+            "01d8c659ef354ac7c70727b912ec644ff0387b704f885b857a2db9496080a379": {
+                "Name": "musichub-frontend-1",
+                "EndpointID": "6a80804f88d1ae58fa1752992fe93d6c598608dc4880c45801c802ff20f69b85",
+                "MacAddress": "86:1d:7a:16:db:14",
+                "IPv4Address": "172.30.60.20/24",
+                "IPv6Address": ""
+            },
+            "9e8654fd902c388d6af99f8b6b314c9e17d2b0f5714f1217ce7024feb1e6e7bf": {
+                "Name": "musichub-gateway-1",
+                "EndpointID": "b626d105754417b1c090a3bc97c81275de32568a4033f2fa1d6ed04156b30b9b",
+                "MacAddress": "ee:c6:9a:c2:e7:5f",
+                "IPv4Address": "172.30.60.10/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.30.60.0/24": {
+                        "IPsInUse": 5,
+                        "DynamicIPsAvailable": 251
+                    }
+                }
+            }
+        }
+    },
+    {
+        "Name": "musichub_api",
+        "Id": "c0d04360a723cfd47a605bf9144f72ce8a943612cfe2304fe27213d9212f6fb5",
+        "Created": "2026-11-11T13:31:41.971620806Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.30.61.0/24",
+                    "Gateway": "172.30.61.1"
+                }
+            ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "76629f57c9aa4049642a260a157bc72019fd705740092f3386f8de6f9da1647f",
+            "com.docker.compose.network": "api",
+            "com.docker.compose.project": "musichub",
+            "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+            "0910eb58dc17a0d718fdc929bbed60ade8be20d8c6d5626c64d6d4dee3a3b055": {
+                "Name": "musichub-playlist-1",
+                "EndpointID": "1e4a7ed04650498fed58440a42d2e22796c021b5a56a98bf74f895b7bcf678cc",
+                "MacAddress": "3e:36:1e:77:e7:36",
+                "IPv4Address": "172.30.61.30/24",
+                "IPv6Address": ""
+            },
+            "9e8654fd902c388d6af99f8b6b314c9e17d2b0f5714f1217ce7024feb1e6e7bf": {
+                "Name": "musichub-gateway-1",
+                "EndpointID": "ed1fcf79e7e5afcaf197e677dce116214a0db4c2c59da6245abd6ab2792dbe9c",
+                "MacAddress": "aa:a3:41:0a:c9:37",
+                "IPv4Address": "172.30.61.10/24",
+                "IPv6Address": ""
+            },
+            "c47fd439221416a2307bd03c1a3f9178ed753fbc430680c55e42c4ecd6c5227b": {
+                "Name": "musichub-catalog-1",
+                "EndpointID": "c8b55cc02e038affd48bcf1d9c7482adba0f1faa474b745bc59d6dd51ad308e5",
+                "MacAddress": "ca:2d:9a:08:c8:61",
+                "IPv4Address": "172.30.61.20/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.30.61.0/24": {
+                        "IPsInUse": 6,
+                        "DynamicIPsAvailable": 250
+                    }
+                }
+            }
+        }
+    },
+    {
+        "Name": "musichub_db",
+        "Id": "6f421fcd0dcf8ad2d767e20a0ce89d5cbc03ebbe24948e28b7d188f99385a5dd",
+        "Created": "2026-11-11T13:31:41.975712952Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.30.62.0/24",
+                    "Gateway": "172.30.62.1"
+                }
+            ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "683df99e53b2598a3b5089bcb5bbf2c8301c5a667d31f09bcd51e11d7cef3da5",
+            "com.docker.compose.network": "db",
+            "com.docker.compose.project": "musichub",
+            "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+            "05cf0e4f150bad275a81c06f842da4129fef27dccf856ee73b3563ae71f9c35e": {
+                "Name": "musichub-publisher-1",
+                "EndpointID": "4f39cb45cc33d568a4a8d6c082c7f3b68dafac02cd18f7245e0e4b9902a92b0f",
+                "MacAddress": "e2:0b:57:46:21:02",
+                "IPv4Address": "172.30.62.40/24",
+                "IPv6Address": ""
+            },
+            "0725d9b0d43f17cff7cf84082c0b057a5e8643cb5840ebce4203aaed9f6b23e8": {
+                "Name": "musichub-postgres-1",
+                "EndpointID": "257a4ce685ba3aa8cb710f41b6582853c4dc18017966e98af1a94b7ba8c5115c",
+                "MacAddress": "4e:7c:99:4f:78:ae",
+                "IPv4Address": "172.30.62.10/24",
+                "IPv6Address": ""
+            },
+            "0910eb58dc17a0d718fdc929bbed60ade8be20d8c6d5626c64d6d4dee3a3b055": {
+                "Name": "musichub-playlist-1",
+                "EndpointID": "80bff2ea0cab0e9a516e6fc0f585847376041a3d4800e93c98dfbba3ca20353f",
+                "MacAddress": "0e:90:50:c2:6f:f6",
+                "IPv4Address": "172.30.62.30/24",
+                "IPv6Address": ""
+            },
+            "76c663040d838bd04820be1a48e3343ac52c5171070bf0a89125a8a565173748": {
+                "Name": "musichub-standby-1",
+                "EndpointID": "a173788f99720538d49982d4754dbbde55094eacd160cfd3408e15f1435455de",
+                "MacAddress": "42:b9:f5:3c:33:85",
+                "IPv4Address": "172.30.62.11/24",
+                "IPv6Address": ""
+            },
+            "c47fd439221416a2307bd03c1a3f9178ed753fbc430680c55e42c4ecd6c5227b": {
+                "Name": "musichub-catalog-1",
+                "EndpointID": "58f9893767db9e1ed68bb0f4ed26828b9625e2bcada0f48b179eee607abb3c1b",
+                "MacAddress": "2e:ef:9f:41:51:7d",
+                "IPv4Address": "172.30.62.20/24",
+                "IPv6Address": ""
+            },
+            "dd9187145e4fa41d3027bdd5e8c4115fc4be8fc163a8742a595701968799790a": {
+                "Name": "musichub-worker-1",
+                "EndpointID": "e6289dc553c5bbc4bd7eae95b23030f3e9715746f1b5cb12d479809d2a2dd83b",
+                "MacAddress": "26:4f:6a:7d:11:6b",
+                "IPv4Address": "172.30.62.50/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.30.62.0/24": {
+                        "IPsInUse": 9,
+                        "DynamicIPsAvailable": 247
+                    }
+                }
+            }
+        }
+    },
+    {
+        "Name": "musichub_cache",
+        "Id": "c31df40acb4a7eb9e6ab9010842ad8b7b27204d504002efff3d733e5f5052516",
+        "Created": "2026-11-11T13:31:41.952096024Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.30.63.0/24",
+                    "Gateway": "172.30.63.1"
+                }
+            ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "a7ef8a0c09b6c5da5847f85316b71b9683f492683a109c6421ff3ff5344f89c6",
+            "com.docker.compose.network": "cache",
+            "com.docker.compose.project": "musichub",
+            "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+            "650b81bfee45fa428e2e35cdcfbcd2a008d4cbec98307082b6eddfd04198fa5c": {
+                "Name": "musichub-redis-1",
+                "EndpointID": "fb790ca2412e57ee0d51adc771e02cb812c98c83f1bf53ea5ce9da1b13a29feb",
+                "MacAddress": "aa:a1:29:32:a5:aa",
+                "IPv4Address": "172.30.63.10/24",
+                "IPv6Address": ""
+            },
+            "c47fd439221416a2307bd03c1a3f9178ed753fbc430680c55e42c4ecd6c5227b": {
+                "Name": "musichub-catalog-1",
+                "EndpointID": "dba86b235d37d7cda55bc6829a41b8a8e71e770e8627446e58dd51287c6d6cb1",
+                "MacAddress": "3a:8c:76:f3:a1:e4",
+                "IPv4Address": "172.30.63.20/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.30.63.0/24": {
+                        "IPsInUse": 5,
+                        "DynamicIPsAvailable": 251
+                    }
+                }
+            }
+        }
+    },
+    {
+        "Name": "musichub_mq",
+        "Id": "35ff2d976af4e5518180f103a7b84dfd87e756f68784bf17299edb4d202f9333",
+        "Created": "2026-11-11T13:31:41.947904542Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.30.64.0/24",
+                    "Gateway": "172.30.64.1"
+                }
+            ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "eb31a1ae0cb334ac36092e7f56554bde784157fd5453adf162784def70bc4877",
+            "com.docker.compose.network": "mq",
+            "com.docker.compose.project": "musichub",
+            "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+            "05cf0e4f150bad275a81c06f842da4129fef27dccf856ee73b3563ae71f9c35e": {
+                "Name": "musichub-publisher-1",
+                "EndpointID": "fff960b5fd7dac32ce25298d9ba3261b12810a9c4c30f105f6d963ea5d6ff997",
+                "MacAddress": "f2:ea:bb:c8:bc:82",
+                "IPv4Address": "172.30.64.40/24",
+                "IPv6Address": ""
+            },
+            "5b317d1b9481405e86a072c9fa99a2f90d6506912bcd0f2dc33b7a71b3bcc79b": {
+                "Name": "musichub-rabbit3-1",
+                "EndpointID": "6faea0a532e470bae26b3a5feb54c9173672acdf0b65d739ff4794aa48518d74",
+                "MacAddress": "4a:37:d5:7c:b8:c4",
+                "IPv4Address": "172.30.64.12/24",
+                "IPv6Address": ""
+            },
+            "8d95e15ca16a4f0304f3279a7521e83eb49c290483a2f8b0f90f31fc4d7ce208": {
+                "Name": "musichub-rabbit2-1",
+                "EndpointID": "6c71bbbc2df5d813395f4c78c1c4cba7b43e503b4c047c1bf60afde2385ab1e0",
+                "MacAddress": "92:f8:eb:94:41:27",
+                "IPv4Address": "172.30.64.11/24",
+                "IPv6Address": ""
+            },
+            "9073652e787b59fa78a5e8760e27840a598274cfc1914293e2565e70cf9a5d58": {
+                "Name": "musichub-rabbit1-1",
+                "EndpointID": "9eaa5b69cab378d4241421668d45244c48c31c076572e22c496eb20cace84a9c",
+                "MacAddress": "f6:63:48:a9:05:47",
+                "IPv4Address": "172.30.64.10/24",
+                "IPv6Address": ""
+            },
+            "dd9187145e4fa41d3027bdd5e8c4115fc4be8fc163a8742a595701968799790a": {
+                "Name": "musichub-worker-1",
+                "EndpointID": "ffa0dd8f95d73c701a16e48a0264a3c724f5c5bdb96c4ea5d6ea79b033120fea",
+                "MacAddress": "56:af:a1:0b:c9:c0",
+                "IPv4Address": "172.30.64.50/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.30.64.0/24": {
+                        "IPsInUse": 8,
+                        "DynamicIPsAvailable": 248
+                    }
+                }
+            }
+        }
+    }
+]

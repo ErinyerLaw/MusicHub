@@ -1,0 +1,13 @@
+{
+  "captured_utc": "2026-11-11T13:02:33.462163+00:00",
+  "records": [
+    {
+      "utc": "2026-11-11T13:02:33.462163+00:00",
+      "command": "docker compose ps",
+      "exit_code": 0,
+      "stdout": "NAME                   IMAGE                            COMMAND                  SERVICE     CREATED          STATUS                        PORTS\nmusichub-catalog-1     musichub-app:local               \"uvicorn app.catalogвЂ¦\"   catalog     7 minutes ago    Up About a minute (healthy)   \nmusichub-frontend-1    nginx:1.28-alpine                \"/docker-entrypoint.вЂ¦\"   frontend    7 minutes ago    Up About a minute             80/tcp\nmusichub-gateway-1     nginx:1.28-alpine                \"/docker-entrypoint.вЂ¦\"   gateway     27 seconds ago   Up 26 seconds (healthy)       127.0.0.1:8080->80/tcp\nmusichub-playlist-1    musichub-app:local               \"uvicorn app.playlisвЂ¦\"   playlist    7 minutes ago    Up About a minute (healthy)   \nmusichub-postgres-1    postgres:17-alpine               \"docker-entrypoint.sвЂ¦\"   postgres    7 minutes ago    Up About a minute (healthy)   5432/tcp\nmusichub-publisher-1   musichub-app:local               \"python -m app.publiвЂ¦\"   publisher   7 minutes ago    Up About a minute             \nmusichub-rabbit1-1     rabbitmq:4.1-management-alpine   \"docker-entrypoint.sвЂ¦\"   rabbit1     7 minutes ago    Up About a minute (healthy)   4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp\nmusichub-redis-1       redis:7.4-alpine                 \"docker-entrypoint.sвЂ¦\"   redis       7 minutes ago    Up About a minute             6379/tcp\nmusichub-worker-1      musichub-app:local               \"python -m app.worker\"   worker      7 minutes ago    Up About a minute             \n",
+      "stderr": ""
+    }
+  ],
+  "observations": null
+}

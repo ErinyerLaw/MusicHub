@@ -1,0 +1,63 @@
+-N DOCKER-USER
+-A DOCKER-USER -j MUSICHUB_LAB
+-A DOCKER-USER -i eth0 -j ACCEPT
+-A DOCKER-USER -i eth1 -j ACCEPT
+-A DOCKER-USER ! -i eth0 -o services1 -p tcp -m tcp --dport 3128 -j ACCEPT
+-A DOCKER-USER ! -i eth0 -o services1 -p tcp -m tcp --dport 5555 -j ACCEPT
+-A DOCKER-USER ! -i eth0 -o services1 -p tcp -m tcp --dport 53 -j ACCEPT
+-A DOCKER-USER ! -i eth0 -o services1 -p tcp -j REJECT --reject-with icmp-port-unreachable
+Chain MUSICHUB_LAB (1 references)
+num   pkts bytes target     prot opt in     out     source               destination         
+1     1200  216K ACCEPT     0    --  *      *       0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+2        0     0 ACCEPT     6    --  *      *       172.30.60.10         172.30.60.20         multiport dports 80
+3        2   120 ACCEPT     6    --  *      *       172.30.61.10         172.30.61.20         multiport dports 8000
+4        3   180 ACCEPT     6    --  *      *       172.30.61.10         172.30.61.30         multiport dports 8000
+5        0     0 ACCEPT     6    --  *      *       172.30.61.30         172.30.61.20         multiport dports 8000
+6        3   180 ACCEPT     6    --  *      *       172.30.62.20         172.30.62.10         multiport dports 5432
+7        0     0 ACCEPT     6    --  *      *       172.30.62.20         172.30.62.11         multiport dports 5432
+8        2   120 ACCEPT     6    --  *      *       172.30.62.30         172.30.62.10         multiport dports 5432
+9        0     0 ACCEPT     6    --  *      *       172.30.62.30         172.30.62.11         multiport dports 5432
+10      13   780 ACCEPT     6    --  *      *       172.30.62.40         172.30.62.10         multiport dports 5432
+11       0     0 ACCEPT     6    --  *      *       172.30.62.40         172.30.62.11         multiport dports 5432
+12       0     0 ACCEPT     6    --  *      *       172.30.62.50         172.30.62.10         multiport dports 5432
+13       0     0 ACCEPT     6    --  *      *       172.30.62.50         172.30.62.11         multiport dports 5432
+14       0     0 ACCEPT     6    --  *      *       172.30.62.11         172.30.62.10         multiport dports 5432
+15       0     0 ACCEPT     6    --  *      *       172.30.63.20         172.30.63.10         multiport dports 6379
+16       0     0 ACCEPT     6    --  *      *       172.30.64.40         172.30.64.10         multiport dports 5672
+17       0     0 ACCEPT     6    --  *      *       172.30.64.40         172.30.64.11         multiport dports 5672
+18       0     0 ACCEPT     6    --  *      *       172.30.64.40         172.30.64.12         multiport dports 5672
+19       0     0 ACCEPT     6    --  *      *       172.30.64.50         172.30.64.10         multiport dports 5672
+20       0     0 ACCEPT     6    --  *      *       172.30.64.50         172.30.64.11         multiport dports 5672
+21       0     0 ACCEPT     6    --  *      *       172.30.64.50         172.30.64.12         multiport dports 5672
+22       0     0 ACCEPT     6    --  *      *       172.30.64.10         172.30.64.11         multiport dports 4369,25672
+23       0     0 ACCEPT     6    --  *      *       172.30.64.10         172.30.64.12         multiport dports 4369,25672
+24       0     0 ACCEPT     6    --  *      *       172.30.64.11         172.30.64.10         multiport dports 4369,25672
+25       0     0 ACCEPT     6    --  *      *       172.30.64.11         172.30.64.12         multiport dports 4369,25672
+26       0     0 ACCEPT     6    --  *      *       172.30.64.12         172.30.64.10         multiport dports 4369,25672
+27       0     0 ACCEPT     6    --  *      *       172.30.64.12         172.30.64.11         multiport dports 4369,25672
+28       0     0 REJECT     0    --  *      *       172.30.60.0/24       172.30.60.0/24       reject-with icmp-port-unreachable
+29       0     0 REJECT     0    --  *      *       172.30.60.0/24       172.30.61.0/24       reject-with icmp-port-unreachable
+30       0     0 REJECT     0    --  *      *       172.30.60.0/24       172.30.62.0/24       reject-with icmp-port-unreachable
+31       0     0 REJECT     0    --  *      *       172.30.60.0/24       172.30.63.0/24       reject-with icmp-port-unreachable
+32       0     0 REJECT     0    --  *      *       172.30.60.0/24       172.30.64.0/24       reject-with icmp-port-unreachable
+33       0     0 REJECT     0    --  *      *       172.30.61.0/24       172.30.60.0/24       reject-with icmp-port-unreachable
+34       1    60 REJECT     0    --  *      *       172.30.61.0/24       172.30.61.0/24       reject-with icmp-port-unreachable
+35       0     0 REJECT     0    --  *      *       172.30.61.0/24       172.30.62.0/24       reject-with icmp-port-unreachable
+36       0     0 REJECT     0    --  *      *       172.30.61.0/24       172.30.63.0/24       reject-with icmp-port-unreachable
+37       0     0 REJECT     0    --  *      *       172.30.61.0/24       172.30.64.0/24       reject-with icmp-port-unreachable
+38       0     0 REJECT     0    --  *      *       172.30.62.0/24       172.30.60.0/24       reject-with icmp-port-unreachable
+39       0     0 REJECT     0    --  *      *       172.30.62.0/24       172.30.61.0/24       reject-with icmp-port-unreachable
+40       0     0 REJECT     0    --  *      *       172.30.62.0/24       172.30.62.0/24       reject-with icmp-port-unreachable
+41       0     0 REJECT     0    --  *      *       172.30.62.0/24       172.30.63.0/24       reject-with icmp-port-unreachable
+42       0     0 REJECT     0    --  *      *       172.30.62.0/24       172.30.64.0/24       reject-with icmp-port-unreachable
+43       0     0 REJECT     0    --  *      *       172.30.63.0/24       172.30.60.0/24       reject-with icmp-port-unreachable
+44       0     0 REJECT     0    --  *      *       172.30.63.0/24       172.30.61.0/24       reject-with icmp-port-unreachable
+45       0     0 REJECT     0    --  *      *       172.30.63.0/24       172.30.62.0/24       reject-with icmp-port-unreachable
+46       0     0 REJECT     0    --  *      *       172.30.63.0/24       172.30.63.0/24       reject-with icmp-port-unreachable
+47       0     0 REJECT     0    --  *      *       172.30.63.0/24       172.30.64.0/24       reject-with icmp-port-unreachable
+48       0     0 REJECT     0    --  *      *       172.30.64.0/24       172.30.60.0/24       reject-with icmp-port-unreachable
+49       0     0 REJECT     0    --  *      *       172.30.64.0/24       172.30.61.0/24       reject-with icmp-port-unreachable
+50       0     0 REJECT     0    --  *      *       172.30.64.0/24       172.30.62.0/24       reject-with icmp-port-unreachable
+51       0     0 REJECT     0    --  *      *       172.30.64.0/24       172.30.63.0/24       reject-with icmp-port-unreachable
+52       0     0 REJECT     0    --  *      *       172.30.64.0/24       172.30.64.0/24       reject-with icmp-port-unreachable
+53       6   360 RETURN     0    --  *      *       0.0.0.0/0            0.0.0.0/0           

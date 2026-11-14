@@ -1,0 +1,10 @@
+ schemaname |    tablename     
+------------+------------------
+ catalog    | tracks
+ playlist   | outbox
+ playlist   | playlist_tracks
+ playlist   | playlists
+ statistics | processed_events
+ statistics | track_stats
+(6 rows)
+
