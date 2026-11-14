@@ -16,6 +16,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-desktop.ps1
 
 Скрипт создаст `.env` со случайными паролями, соберёт и запустит контейнеры, применит firewall внутри Docker Desktop и откроет <http://localhost:8080>. При первой установке используется базовый режим. Для трёх RabbitMQ и PostgreSQL Standby:
 
+Если MusicHub уже запускался на этом компьютере, используйте прежний каталог с его `.env`. При переходе в новую копию репозитория сначала перенесите в неё прежний `.env` и остановите старые контейнеры. Compose использует общее имя проекта `musichub`; новые случайные пароли не подходят к уже созданным volumes БД. Не удаляйте volumes ради повторного запуска.
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-desktop.ps1 -Mode HA
 ```
