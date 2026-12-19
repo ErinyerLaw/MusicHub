@@ -2,6 +2,8 @@
 import json
 import logging
 import time
+import os
+from prometheus_client import Counter, start_http_server
 import pika
 from .common import db
 from .messaging import connect, QUEUE
@@ -9,6 +11,7 @@ from .messaging import connect, QUEUE
 logging.basicConfig(level=logging.INFO)
 logging.getLogger('pika').setLevel(logging.WARNING)
 log = logging.getLogger('publisher')
+PUBLISHED = Counter('musichub_events_published_total', 'Broker-confirmed events marked in outbox')
 
 
 def publish_one(channel):
@@ -24,10 +27,13 @@ def publish_one(channel):
                                              message_id=str(row['event_id'])), mandatory=True)
         con.execute('UPDATE playlist.outbox SET published_at=now() WHERE event_id=%s', (row['event_id'],))
     log.info('published event_id=%s', row['event_id'])
+    PUBLISHED.inc()
     return True
 
 
 def main():
+    if os.getenv('METRICS_PORT'):
+        start_http_server(int(os.environ['METRICS_PORT']))
     while True:
         connection = None
         try:

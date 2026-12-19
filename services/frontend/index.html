@@ -8,14 +8,20 @@
 <main>
 <section class="intro"><div><p class="eyebrow">КАТАЛОГ · ПЛЕЙЛИСТЫ</p><h1>Соберите свой ритм</h1><p>Находите композиции и сохраняйте их в плейлисты.</p></div><div class="record" aria-hidden="true"><div>MH</div></div></section>
 <div id="notice" role="status">Подключаемся к MusicHub…</div>
+<section id="account" hidden>
+<h2>Учётная запись</h2>
+<form id="login-form"><input id="username" autocomplete="username" placeholder="Имя пользователя" required><input id="password" type="password" autocomplete="current-password" placeholder="Пароль" required><button>Войти</button></form>
+<p id="account-status">Войдите, чтобы открыть библиотеку.</p>
+<button id="logout" class="secondary" hidden>Выйти</button>
+</section>
 <section class="workspace">
 <div>
 <div class="section-title"><h2>Каталог</h2></div>
 <form id="search"><input id="query" aria-label="Поиск" placeholder="Трек, исполнитель или жанр"><button>Найти</button></form>
 <div id="tracks" class="track-list"></div>
 <details><summary>Управление каталогом</summary>
-<p>Для управления каталогом введите токен администратора.</p>
-<label>Токен администратора<input id="token" type="password" autocomplete="off"></label>
+<p id="legacy-hint">Для управления каталогом введите токен администратора.</p>
+<label id="legacy-token">Токен администратора<input id="token" type="password" autocomplete="off"></label>
 <form id="track-form" class="editor">
 <input name="title" required maxlength="120" placeholder="Название" aria-label="Название">
 <input name="artist" required maxlength="120" placeholder="Исполнитель" aria-label="Исполнитель">

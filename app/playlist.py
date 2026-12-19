@@ -45,7 +45,8 @@ def playlist_tracks(playlist_id: int):
 @app.post('/playlists/{playlist_id}/tracks/{track_id}', status_code=201)
 def add_track(playlist_id: int, track_id: int):
     try:
-        response = httpx.get(f"{os.getenv('CATALOG_URL', 'http://catalog:8000')}/tracks/{track_id}", timeout=3)
+        response = httpx.get(f"{os.getenv('CATALOG_URL', 'http://catalog:8000')}/tracks/{track_id}",
+                             headers={'X-Service-Token': os.getenv('SERVICE_TOKEN', '')}, timeout=3)
         if response.status_code == 404:
             raise HTTPException(404, 'Трек не найден в каталоге')
         response.raise_for_status()

@@ -14,6 +14,9 @@ id_rsa*
 id_ed25519*
 .DS_Store
 Thumbs.db
+exam/.env
+exam/runtime/
+exam/evidence/
 
 # Presentation and defense materials are kept separately from the source repository.
 /docs/*

@@ -9,9 +9,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Docker Desktop did not start. Check WSL and th
 if (-not (Test-Path -LiteralPath .env)) {
     & (Join-Path $PSScriptRoot 'init-env.ps1')
 }
-$dbHostLine=Get-Content -LiteralPath .env | Where-Object { $_ -match '^DB_HOST=' } | Select-Object -First 1
-if (($env:DB_HOST -and $env:DB_HOST -ne 'postgres') -or ($dbHostLine -and $dbHostLine -ne 'DB_HOST=postgres')) {
-    throw 'DB_HOST points to a promoted standby. Automatic startup is stopped to keep the old primary fenced. Follow docs/failover.md.'
+. (Join-Path $PSScriptRoot 'startup-common.ps1')
+$selectedDbHost=Get-MusicHubDbHost
+if ($selectedDbHost -eq 'standby') {
+    Start-MusicHubPromoted -DockerPath $docker
+    if (-not $WithoutFirewall) { & (Join-Path $PSScriptRoot 'firewall-desktop.ps1') apply }
+    if (-not $NoBrowser) { Start-Process 'http://localhost:8080' }
+    return
 }
 if ($Mode -eq 'Auto') {
     $standby=& $docker compose -f compose.yaml -f compose.ha.yaml ps -a -q standby

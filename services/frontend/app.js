@@ -1,8 +1,10 @@
 const $ = id => document.getElementById(id);
+let accessToken='', authMode=false;
 function notice(text, error=false){$('notice').textContent=text;$('notice').classList.toggle('error',error);}
 async function api(path, method='GET', body){
   const headers={'Content-Type':'application/json'};
   if($('token').value) headers['X-Admin-Token']=$('token').value;
+  if(accessToken) headers.Authorization='Bearer '+accessToken;
   const r=await fetch('/api/'+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})});
   if(!r.ok){let message='HTTP '+r.status;try{const d=await r.json();message=typeof d.detail==='string'?d.detail:JSON.stringify(d.detail);}catch{}throw new Error(message);}
   return {data:r.status===204?null:await r.json(),cache:r.headers.get('X-Cache')};
@@ -42,4 +44,15 @@ $('playlist-form').onsubmit=e=>{e.preventDefault();run(async()=>{const {data}=aw
 $('playlist-select').onchange=()=>run(loadMembers);
 $('refresh-stats').onclick=()=>run(loadStats);
 $('track-form').onsubmit=e=>{e.preventDefault();run(async()=>{const d=Object.fromEntries(new FormData(e.target));d.duration_seconds=Number(d.duration_seconds);await api('catalog/tracks','POST',d);e.target.reset();await loadCatalog();notice('Трек создан.');});};
-run(async()=>{await Promise.all([loadCatalog(),loadPlaylists(),loadStats()]);notice('Готово.');});
+$('login-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const {data}=await api('auth/login','POST',{username:$('username').value,password:$('password').value});
+  accessToken=data.access_token;$('password').value='';$('account-status').textContent=$('username').value+' · '+data.role;
+  $('login-form').hidden=true;$('logout').hidden=false;
+  await Promise.all([loadCatalog(),loadPlaylists()]);notice('Вход выполнен.');
+});};
+$('logout').onclick=()=>{accessToken='';$('login-form').hidden=false;$('logout').hidden=true;$('account-status').textContent='Вы вышли.';$('tracks').replaceChildren();$('members').replaceChildren();$('statistics').replaceChildren();};
+run(async()=>{
+  const response=await fetch('/api/auth/hello');authMode=response.ok && (response.headers.get('content-type')||'').includes('application/json');
+  if(authMode){$('account').hidden=false;$('legacy-token').hidden=true;$('legacy-hint').textContent='Изменять каталог могут пользователи с правом catalog:write.';notice('Войдите в свою учётную запись.');}
+  else{await Promise.all([loadCatalog(),loadPlaylists(),loadStats()]);notice('Готово.');}
+});

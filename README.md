@@ -1,8 +1,31 @@
 # MusicHub
 
+## Итоговая конфигурация
+
+Для этапов 1–10 используйте отдельное развертывание из [exam/README.md](exam/README.md).
+В нём есть два Kubernetes-пода Catalog, HAProxy, Auth API с RBAC, TLS, IP ACL,
+WAF, Prometheus/Grafana и ELK. Оно запускается как `musichub-exam` и не использует
+тома первоначального проекта `musichub`. Прежние команды ниже относятся к базовой конфигурации.
+
+Установите Docker Desktop с Linux containers/WSL 2 и Python 3.12+. Запустите Docker Desktop,
+затем выполните из корня репозитория:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-exam.ps1
+```
+
+Для остановки с сохранением данных добавьте `-Action Stop`, для проверки состояния —
+`-Action Status`. После переключения PostgreSQL launcher выбирает безопасное возобновление
+с активным Primary. Полные команды, требования к ресурсам и сценарии проверок приведены
+в [exam/README.md](exam/README.md).
+
+Приложение: **https://localhost:8443**. Панель эксплуатации: **https://localhost:9443**.
+Случайные пароли находятся только в локальном `exam/.env`. Презентация и материалы
+защиты распространяются отдельно от репозитория.
+
 Каталог треков, плейлисты и асинхронная статистика добавлений. Компоненты: Frontend, Nginx API Gateway, Catalog API, Playlist API, Publisher, Statistics Worker, PostgreSQL, Redis, RabbitMQ.
 
-## Запуск на Windows
+## Запуск базовой конфигурации на Windows
 
 Установите Git и Docker Desktop. В Docker Desktop должны быть включены WSL 2 и Linux containers. Первый запуск скачивает образы и собирает приложение.
 
@@ -32,7 +55,7 @@ docker compose -f compose.yaml -f compose.ha.yaml exec -T rabbit1 rabbitmq-queue
 docker compose -f compose.yaml -f compose.ha.yaml exec -T postgres psql -U postgres -d musichub -c 'SELECT application_name,state,sync_state FROM pg_stat_replication'
 ```
 
-Режим Auto в launcher сохраняет уже созданную HA-конфигурацию. После promotion Standby обычный bootstrap останавливается, чтобы не запустить старый Primary. Продолжение работы: [docs/failover.md](docs/failover.md).
+Режим Auto в launcher сохраняет уже созданную HA-конфигурацию. После promotion и установки `DB_HOST=standby` тот же launcher проверяет сохранённые данные и запускает компоненты без старого Primary. Для выключенного старого узла отключается автоматический перезапуск. При работающем старом Primary, неповышенной или пустой реплике запуск прекращается. Возвращение второго узла БД в репликацию выполняется отдельно: [docs/failover.md](docs/failover.md).
 
 ## Проверка запуска
 
@@ -92,7 +115,7 @@ sudo sh infrastructure/firewall/rules.sh apply
 ```powershell
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
-.venv/Scripts/python.exe -m pytest tests/test_contracts.py -v
+.venv/Scripts/python.exe -m pytest tests/test_contracts.py tests/test_startup.py -v
 ```
 
 Полный набор с настоящими запущенными зависимостями выполняйте с Windows-хоста:

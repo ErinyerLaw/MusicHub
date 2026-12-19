@@ -1,11 +1,12 @@
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
-$dbHostLine=Get-Content -LiteralPath .env | Where-Object { $_ -match '^DB_HOST=' } | Select-Object -First 1
-if (($env:DB_HOST -and $env:DB_HOST -ne 'postgres') -or ($dbHostLine -and $dbHostLine -ne 'DB_HOST=postgres')) {
-    throw 'A promoted standby is configured. Keep the old primary stopped and follow docs/failover.md.'
-}
 $docker=Join-Path $env:LOCALAPPDATA 'Programs/DockerDesktop/resources/bin/docker.exe'
 if (-not (Test-Path -LiteralPath $docker)) { $docker=(Get-Command docker -ErrorAction Stop).Source }
+. (Join-Path $PSScriptRoot 'startup-common.ps1')
+if ((Get-MusicHubDbHost) -eq 'standby') {
+    Start-MusicHubPromoted -DockerPath $docker
+    return
+}
 function Invoke-Compose {
     & $docker compose -f compose.yaml -f compose.ha.yaml @args
     if ($LASTEXITCODE -ne 0) { throw 'HA startup command failed. Inspect the output before continuing.' }

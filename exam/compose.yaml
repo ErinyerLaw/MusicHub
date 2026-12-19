@@ -1,0 +1,1080 @@
+name: musichub-exam
+services:
+  auth:
+    image: musichub-exam-app:local
+    build: ..
+    pull_policy: never
+    init: true
+    command:
+    - uvicorn
+    - app.auth:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8000'
+    environment:
+      DB_HOST: ${EXAM_DB_HOST:-postgres}
+      DB_NAME: musichub
+      JSON_LOGS: '1'
+      DB_USER: auth_app
+      DB_PASSWORD: ${AUTH_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      EDITOR_PASSWORD: ${EDITOR_PASSWORD}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD}
+    networks:
+      '61':
+        ipv4_address: 172.28.61.40
+      '62':
+        ipv4_address: 172.28.62.60
+      '66':
+        ipv4_address: 172.28.66.40
+    healthcheck: &id001
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    restart: unless-stopped
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: auth
+      musichub.deployment: exam
+  playlist:
+    image: musichub-exam-app:local
+    build: ..
+    pull_policy: never
+    init: true
+    command:
+    - uvicorn
+    - app.playlist:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8000'
+    environment:
+      DB_HOST: ${EXAM_DB_HOST:-postgres}
+      DB_NAME: musichub
+      JSON_LOGS: '1'
+      DB_USER: playlist_app
+      DB_PASSWORD: ${PLAYLIST_PASSWORD}
+      RBAC_ENABLED: '1'
+      AUTH_URL: http://auth:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      CATALOG_URL: http://haproxy:8080
+    networks:
+      '61':
+        ipv4_address: 172.28.61.30
+      '62':
+        ipv4_address: 172.28.62.30
+      '66':
+        ipv4_address: 172.28.66.30
+    healthcheck: *id001
+    restart: unless-stopped
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: playlist
+      musichub.deployment: exam
+  publisher:
+    image: musichub-exam-app:local
+    pull_policy: never
+    init: true
+    command:
+    - python
+    - -m
+    - app.publisher
+    environment:
+      DB_HOST: ${EXAM_DB_HOST:-postgres}
+      DB_NAME: musichub
+      JSON_LOGS: '1'
+      DB_USER: playlist_app
+      DB_PASSWORD: ${PLAYLIST_PASSWORD}
+      RABBITMQ_USER: musichub
+      RABBITMQ_PASS: ${RABBITMQ_PASS}
+      MQ_HOSTS: rabbit1,rabbit2,rabbit3
+      METRICS_PORT: '8001'
+    networks:
+      '62':
+        ipv4_address: 172.28.62.40
+      '64':
+        ipv4_address: 172.28.64.40
+      '66':
+        ipv4_address: 172.28.66.70
+    restart: unless-stopped
+    mem_limit: 160m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: publisher
+      musichub.deployment: exam
+  worker:
+    image: musichub-exam-app:local
+    pull_policy: never
+    init: true
+    command:
+    - python
+    - -m
+    - app.worker
+    environment:
+      DB_HOST: ${EXAM_DB_HOST:-postgres}
+      DB_NAME: musichub
+      JSON_LOGS: '1'
+      DB_USER: worker_app
+      DB_PASSWORD: ${WORKER_PASSWORD}
+      RABBITMQ_USER: musichub
+      RABBITMQ_PASS: ${RABBITMQ_PASS}
+      MQ_HOSTS: rabbit1,rabbit2,rabbit3
+      METRICS_PORT: '8001'
+    networks:
+      '62':
+        ipv4_address: 172.28.62.50
+      '64':
+        ipv4_address: 172.28.64.50
+      '66':
+        ipv4_address: 172.28.66.80
+    restart: unless-stopped
+    mem_limit: 160m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: worker
+      musichub.deployment: exam
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: musichub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      CATALOG_PASSWORD: ${CATALOG_PASSWORD}
+      PLAYLIST_PASSWORD: ${PLAYLIST_PASSWORD}
+      WORKER_PASSWORD: ${WORKER_PASSWORD}
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+      AUTH_PASSWORD: ${AUTH_PASSWORD}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD}
+    command:
+    - postgres
+    - -c
+    - wal_level=replica
+    - -c
+    - max_wal_senders=8
+    - -c
+    - wal_keep_size=128MB
+    - -c
+    - log_connections=on
+    - -c
+    - log_disconnections=on
+    - -c
+    - shared_buffers=64MB
+    volumes:
+    - pgdata:/var/lib/postgresql/data
+    - ../infrastructure/postgres/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    - ../infrastructure/postgres/schema.sql:/schema.sql:ro
+    - ./postgres/02-security.sh:/docker-entrypoint-initdb.d/02-security.sh:ro
+    networks:
+      '62':
+        ipv4_address: 172.28.62.10
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -d musichub
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    mem_limit: 256m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: postgres
+      musichub.deployment: exam
+  standby:
+    image: postgres:17-alpine
+    user: postgres
+    entrypoint:
+    - sh
+    - /standby.sh
+    environment:
+      PGDATA: /var/lib/postgresql/data
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+    volumes:
+    - standby:/var/lib/postgresql/data
+    - ../infrastructure/postgres/standby.sh:/standby.sh:ro
+    networks:
+      '62':
+        ipv4_address: 172.28.62.11
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -d musichub
+      interval: 3s
+      timeout: 3s
+      retries: 60
+    mem_limit: 256m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: standby
+      musichub.deployment: exam
+  redis:
+    image: redis:7.4-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    command:
+    - sh
+    - -c
+    - exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory 64mb --maxmemory-policy
+      allkeys-lru
+    networks:
+      '63':
+        ipv4_address: 172.28.63.10
+    mem_limit: 128m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: redis
+      musichub.deployment: exam
+  replacement:
+    image: postgres:17-alpine
+    user: postgres
+    entrypoint:
+    - sh
+    - /replica.sh
+    profiles:
+    - recovery
+    environment:
+      PGDATA: /var/lib/postgresql/data
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+      REPLICATION_SOURCE: ${EXAM_DB_HOST:-postgres}
+    volumes:
+    - replacement:/var/lib/postgresql/data
+    - ./postgres/replica.sh:/replica.sh:ro
+    networks:
+      '62':
+        ipv4_address: 172.28.62.12
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -d musichub
+      interval: 3s
+      timeout: 3s
+      retries: 60
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: replacement
+      musichub.deployment: exam
+  replica:
+    image: postgres:17-alpine
+    user: postgres
+    entrypoint:
+    - sh
+    - /replica.sh
+    profiles:
+    - recovery
+    environment:
+      PGDATA: /var/lib/postgresql/data
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+      REPLICATION_SOURCE: ${EXAM_DB_HOST:-postgres}
+    volumes:
+    - replica:/var/lib/postgresql/data
+    - ./postgres/replica.sh:/replica.sh:ro
+    networks:
+      '62':
+        ipv4_address: 172.28.62.13
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -d musichub
+      interval: 3s
+      timeout: 3s
+      retries: 60
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: replica
+      musichub.deployment: exam
+  rabbit1:
+    image: rabbitmq:4.1-management-alpine
+    hostname: rabbit1
+    environment:
+      RABBITMQ_DEFAULT_USER: musichub
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE}
+      RABBITMQ_NODENAME: rabbit@rabbit1
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: +S 2:2
+    volumes:
+    - rabbit1:/var/lib/rabbitmq
+    - ../infrastructure/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    networks:
+      '64':
+        ipv4_address: 172.28.64.10
+      '66':
+        ipv4_address: 172.28.66.11
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - ping
+      interval: 5s
+      timeout: 5s
+      retries: 50
+    mem_limit: 320m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: rabbit1
+      musichub.deployment: exam
+  rabbit2:
+    image: rabbitmq:4.1-management-alpine
+    hostname: rabbit2
+    environment:
+      RABBITMQ_DEFAULT_USER: musichub
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE}
+      RABBITMQ_NODENAME: rabbit@rabbit2
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: +S 2:2
+    volumes:
+    - rabbit2:/var/lib/rabbitmq
+    - ../infrastructure/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    networks:
+      '64':
+        ipv4_address: 172.28.64.11
+      '66':
+        ipv4_address: 172.28.66.12
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - ping
+      interval: 5s
+      timeout: 5s
+      retries: 50
+    mem_limit: 320m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: rabbit2
+      musichub.deployment: exam
+  rabbit3:
+    image: rabbitmq:4.1-management-alpine
+    hostname: rabbit3
+    environment:
+      RABBITMQ_DEFAULT_USER: musichub
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE}
+      RABBITMQ_NODENAME: rabbit@rabbit3
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: +S 2:2
+    volumes:
+    - rabbit3:/var/lib/rabbitmq
+    - ../infrastructure/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    networks:
+      '64':
+        ipv4_address: 172.28.64.12
+      '66':
+        ipv4_address: 172.28.66.13
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - ping
+      interval: 5s
+      timeout: 5s
+      retries: 50
+    mem_limit: 320m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: rabbit3
+      musichub.deployment: exam
+  frontend:
+    image: nginx:1.28-alpine
+    volumes:
+    - ../services/frontend:/usr/share/nginx/html:ro
+    - ./nginx/frontend.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      '60':
+        ipv4_address: 172.28.60.20
+    mem_limit: 64m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: frontend
+      musichub.deployment: exam
+  gateway:
+    image: nginx:1.28-alpine
+    volumes:
+    - ./nginx/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      '60':
+        ipv4_address: 172.28.60.10
+      '61':
+        ipv4_address: 172.28.61.10
+      '66':
+        ipv4_address: 172.28.66.10
+    mem_limit: 64m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: gateway
+      musichub.deployment: exam
+  haproxy:
+    image: haproxy:3.0-alpine
+    volumes:
+    - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    networks:
+      '61':
+        ipv4_address: 172.28.61.15
+      '66':
+        ipv4_address: 172.28.66.15
+    mem_limit: 96m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: haproxy
+      musichub.deployment: exam
+  waf:
+    image: openresty/openresty:1.27.1.2-0-alpine
+    ports:
+    - 127.0.0.1:8443:443
+    - 127.0.0.1:9443:9443
+    environment:
+      ACL_ALLOW: ${ACL_ALLOW:-127.0.0.1/32,172.28.65.0/24}
+      ACL_DENY: ${ACL_DENY:-192.0.2.0/24}
+      OPS_PASSWORD: ${GRAFANA_PASSWORD}
+    volumes:
+    - ./waf/nginx.conf:/usr/local/openresty/nginx/conf/nginx.conf:ro
+    - ./waf/security.lua:/etc/nginx/security.lua:ro
+    - ./runtime/tls/server.crt:/etc/nginx/tls/server.crt:ro
+    - ./runtime/tls/server.key:/etc/nginx/tls/server.key:ro
+    networks:
+      '65':
+        ipv4_address: 172.28.65.10
+      '61':
+        ipv4_address: 172.28.61.5
+      '66':
+        ipv4_address: 172.28.66.5
+    mem_limit: 96m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: waf
+      musichub.deployment: exam
+  k3s:
+    image: rancher/k3s:v1.32.3-k3s1
+    privileged: true
+    hostname: catalog-node
+    cgroup: host
+    command:
+    - server
+    - --disable=traefik,servicelb,metrics-server
+    - --node-ip=172.28.61.50
+    - --advertise-address=172.28.61.50
+    - --tls-san=k3s
+    - --flannel-iface=eth0
+    - --write-kubeconfig-mode=600
+    - --disable-network-policy
+    tmpfs:
+    - /run
+    - /var/run
+    volumes:
+    - k3s:/var/lib/rancher/k3s
+    - kubelet:/var/lib/kubelet
+    - ./runtime/kube:/output
+    - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    environment:
+      K3S_KUBECONFIG_OUTPUT: /output/kubeconfig.yaml
+    networks:
+      '61':
+        ipv4_address: 172.28.61.50
+      '62':
+        ipv4_address: 172.28.62.70
+      '63':
+        ipv4_address: 172.28.63.30
+      '66':
+        ipv4_address: 172.28.66.50
+      '65':
+        ipv4_address: 172.28.65.50
+    mem_limit: 1536m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: k3s
+      musichub.deployment: exam
+  pod-logs:
+    image: rancher/k3s:v1.32.3-k3s1
+    entrypoint:
+    - /bin/sh
+    - -c
+    - until test -s /kube/kubeconfig.yaml; do sleep 2; done; sed "s/127.0.0.1/k3s/g"
+      /kube/kubeconfig.yaml >/tmp/config; while true; do kubectl --kubeconfig=/tmp/config
+      -n musichub logs -f -l app=catalog --prefix --max-log-requests=2 --since=2s;
+      sleep 2; done
+    volumes:
+    - ./runtime/kube:/kube:ro
+    networks:
+      '61':
+        ipv4_address: 172.28.61.60
+      '66':
+        ipv4_address: 172.28.66.60
+    mem_limit: 128m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: pod-logs
+      musichub.deployment: exam
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command:
+    - --config.file=/etc/prometheus/prometheus.yml
+    - --storage.tsdb.retention.time=3d
+    - --web.external-url=/prometheus/
+    - --web.route-prefix=/
+    volumes:
+    - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    - ./runtime/metrics:/run/metrics:ro
+    - prometheus:/prometheus
+    mem_limit: 256m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.100
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: prometheus
+      musichub.deployment: exam
+  grafana:
+    image: grafana/grafana:11.6.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_SERVER_ROOT_URL: https://localhost:9443/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: 'true'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+    - ./monitoring/grafana:/etc/grafana/provisioning:ro
+    - grafana:/var/lib/grafana
+    mem_limit: 256m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.101
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: grafana
+      musichub.deployment: exam
+  node-exporter:
+    image: prom/node-exporter:v1.9.0
+    pid: host
+    command:
+    - --path.rootfs=/host
+    volumes:
+    - /:/host:ro
+    mem_limit: 64m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.102
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: node-exporter
+      musichub.deployment: exam
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    privileged: true
+    volumes:
+    - /:/rootfs:ro
+    - /var/run:/var/run:ro
+    - /sys:/sys:ro
+    - /var/lib/docker:/var/lib/docker:ro
+    mem_limit: 160m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.103
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: cadvisor
+      musichub.deployment: exam
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.69.0
+    environment:
+      REDIS_ADDR: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    mem_limit: 48m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.104
+      '63':
+        ipv4_address: 172.28.63.40
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: redis-exporter
+      musichub.deployment: exam
+  pg-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_NAME: postgresql://monitor:${MONITOR_PASSWORD}@postgres:5432/musichub?sslmode=disable
+    mem_limit: 64m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.105
+      '62':
+        ipv4_address: 172.28.62.80
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: pg-exporter
+      musichub.deployment: exam
+  standby-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_NAME: postgresql://monitor:${MONITOR_PASSWORD}@standby:5432/musichub?sslmode=disable
+    mem_limit: 64m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.106
+      '62':
+        ipv4_address: 172.28.62.81
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: standby-exporter
+      musichub.deployment: exam
+  replacement-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_NAME: postgresql://monitor:${MONITOR_PASSWORD}@replacement:5432/musichub?sslmode=disable
+    mem_limit: 64m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.107
+      '62':
+        ipv4_address: 172.28.62.82
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: replacement-exporter
+      musichub.deployment: exam
+  replica-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_NAME: postgresql://monitor:${MONITOR_PASSWORD}@replica:5432/musichub?sslmode=disable
+    mem_limit: 64m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.108
+      '62':
+        ipv4_address: 172.28.62.83
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: replica-exporter
+      musichub.deployment: exam
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.4.1
+    command:
+    - --nginx.scrape-uri=http://gateway:9110/stub_status
+    mem_limit: 48m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.109
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: nginx-exporter
+      musichub.deployment: exam
+  frontend-exporter:
+    image: nginx/nginx-prometheus-exporter:1.4.1
+    command:
+    - --nginx.scrape-uri=http://frontend:9110/stub_status
+    mem_limit: 48m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.110
+      '60':
+        ipv4_address: 172.28.60.30
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: frontend-exporter
+      musichub.deployment: exam
+  waf-exporter:
+    image: nginx/nginx-prometheus-exporter:1.4.1
+    command:
+    - --nginx.scrape-uri=http://waf:9110/stub_status
+    mem_limit: 48m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.111
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: waf-exporter
+      musichub.deployment: exam
+  elk-exporter:
+    image: musichub-exam-app:local
+    pull_policy: never
+    command:
+    - python
+    - /exporter.py
+    volumes:
+    - ./elk_metrics.py:/exporter.py:ro
+    mem_limit: 96m
+    profiles:
+    - monitoring
+    networks:
+      '66':
+        ipv4_address: 172.28.66.112
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: elk-exporter
+      musichub.deployment: exam
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.3
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: 'false'
+      ES_JAVA_OPTS: -Xms256m -Xmx256m
+      cluster.routing.allocation.disk.threshold_enabled: 'false'
+    volumes:
+    - elastic:/usr/share/elasticsearch/data
+    mem_limit: 1024m
+    profiles:
+    - logging
+    networks:
+      '66':
+        ipv4_address: 172.28.66.150
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: elasticsearch
+      musichub.deployment: exam
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.17.3
+    environment:
+      LS_JAVA_OPTS: -Xms256m -Xmx384m -XX:MaxDirectMemorySize=128m
+      XPACK_MONITORING_ENABLED: 'false'
+      PIPELINE_WORKERS: '2'
+      PIPELINE_BATCH_SIZE: '50'
+    volumes:
+    - ./logging/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    mem_limit: 768m
+    profiles:
+    - logging
+    networks:
+      '66':
+        ipv4_address: 172.28.66.151
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: logstash
+      musichub.deployment: exam
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.3
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      SERVER_BASEPATH: /kibana
+      SERVER_REWRITEBASEPATH: 'true'
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: ${KIBANA_KEY}
+      NODE_OPTIONS: --max-old-space-size=1024
+    mem_limit: 2048m
+    profiles:
+    - logging
+    networks:
+      '66':
+        ipv4_address: 172.28.66.152
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: kibana
+      musichub.deployment: exam
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.17.3
+    user: root
+    command:
+    - filebeat
+    - -e
+    - --strict.perms=false
+    volumes:
+    - ./logging/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+    - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    - filebeat_v2:/usr/share/filebeat/data
+    mem_limit: 160m
+    profiles:
+    - logging
+    networks:
+      '66':
+        ipv4_address: 172.28.66.153
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: filebeat
+      musichub.deployment: exam
+  security-alerts:
+    image: musichub-exam-app:local
+    pull_policy: never
+    command:
+    - python
+    - /rules.py
+    volumes:
+    - ./logging/alerts.py:/rules.py:ro
+    - alerts:/alerts
+    mem_limit: 96m
+    profiles:
+    - logging
+    networks:
+      '66':
+        ipv4_address: 172.28.66.154
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      musichub.component: security-alerts
+      musichub.deployment: exam
+networks:
+  '60':
+    internal: true
+    ipam:
+      config:
+      - subnet: 172.28.60.0/24
+  '61':
+    internal: true
+    ipam:
+      config:
+      - subnet: 172.28.61.0/24
+  '62':
+    internal: true
+    ipam:
+      config:
+      - subnet: 172.28.62.0/24
+  '63':
+    internal: true
+    ipam:
+      config:
+      - subnet: 172.28.63.0/24
+  '64':
+    internal: true
+    ipam:
+      config:
+      - subnet: 172.28.64.0/24
+  '65':
+    internal: false
+    ipam:
+      config:
+      - subnet: 172.28.65.0/24
+  '66':
+    internal: true
+    ipam:
+      config:
+      - subnet: 172.28.66.0/24
+volumes:
+  pgdata: {}
+  standby: {}
+  replacement: {}
+  replica: {}
+  rabbit1: {}
+  rabbit2: {}
+  rabbit3: {}
+  k3s: {}
+  kubelet: {}
+  prometheus: {}
+  grafana: {}
+  elastic: {}
+  filebeat: {}
+  filebeat_v2: {}
+  alerts: {}

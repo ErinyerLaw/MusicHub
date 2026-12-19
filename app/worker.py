@@ -1,6 +1,8 @@
 import json
 import logging
 import time
+import os
+from prometheus_client import Counter, Histogram, start_http_server
 from uuid import UUID
 from datetime import datetime, timezone
 from .common import db
@@ -9,6 +11,8 @@ from .messaging import connect, QUEUE
 logging.basicConfig(level=logging.INFO)
 logging.getLogger('pika').setLevel(logging.WARNING)
 log = logging.getLogger('worker')
+EVENTS = Counter('musichub_events_processed_total', 'Consumed events', ['result'])
+EVENT_LAG = Histogram('musichub_event_lag_seconds', 'Time from outbox creation to processing')
 
 
 def validate_event(data):
@@ -45,11 +49,14 @@ def callback(channel, method, properties, body):
     except (ValueError, KeyError, TypeError):
         log.warning('invalid message -> dead letter')
         channel.basic_nack(delivery_tag=method.delivery_tag, requeue=False)
+        EVENTS.labels('invalid').inc()
         return
     try:
         with db() as con:
             applied = apply_event(con, data)
         lag = (datetime.now(timezone.utc) - datetime.fromisoformat(data['occurred_at'])).total_seconds()
+        EVENTS.labels('applied' if applied else 'duplicate').inc()
+        EVENT_LAG.observe(max(0,lag))
         log.info('processed event_id=%s applied=%s lag_seconds=%.3f', data['event_id'], applied, lag)
         channel.basic_ack(delivery_tag=method.delivery_tag)
     except Exception:
@@ -59,6 +66,8 @@ def callback(channel, method, properties, body):
 
 
 def main():
+    if os.getenv('METRICS_PORT'):
+        start_http_server(int(os.environ['METRICS_PORT']))
     while True:
         connection = None
         try:

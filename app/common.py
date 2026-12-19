@@ -1,6 +1,7 @@
 """Shared transport helpers, without shared business tables."""
 import os
 import time
+import json
 from contextlib import contextmanager
 from secrets import compare_digest
 
@@ -26,13 +27,15 @@ def db():
 
 
 def require_admin(x_admin_token: str = Header(default='')):
+    if os.getenv('RBAC_ENABLED', '0') == '1':
+        return  # The request middleware already enforced catalog:write.
     expected = os.getenv('ADMIN_TOKEN', '')
     if not expected or not compare_digest(x_admin_token.encode(), expected.encode()):
         raise HTTPException(401, 'Нужен корректный X-Admin-Token')
 
 
 def make_app(service):
-    prefix = 'catalog' if service == 'catalog' else 'playlists'
+    prefix = {'catalog': 'catalog', 'auth': 'auth'}.get(service, 'playlists')
     app = FastAPI(title=f'MusicHub {service}', root_path=f'/api/{prefix}')
 
     @app.get('/hello')
@@ -44,14 +47,28 @@ def make_app(service):
         start = time.monotonic()
         status = 500
         try:
+            from .security import authorize
+            try:
+                from starlette.concurrency import run_in_threadpool
+                request.state.user = await run_in_threadpool(authorize, request, service)
+            except HTTPException as error:
+                from fastapi.responses import JSONResponse
+                response = JSONResponse(status_code=error.status_code, content={'detail': error.detail})
+                status = response.status_code
+                return response
             response = await call_next(request)
             status = response.status_code
+            response.headers['X-Backend'] = os.getenv('HOSTNAME', service)
             return response
         finally:
             route = request.scope.get('route')
             name = getattr(route, 'path', 'unmatched')
             REQUESTS.labels(service, request.method, name, str(status)).inc()
             LATENCY.labels(service, name).observe(time.monotonic() - start)
+            if os.getenv('JSON_LOGS', '0') == '1' and name != '/metrics':
+                print(json.dumps({'event': 'http_request', 'service': service, 'method': request.method,
+                                  'route': name, 'status': status,
+                                  'severity': 'error' if status >= 500 else 'info'}), flush=True)
 
     @app.get('/health')
     def health():

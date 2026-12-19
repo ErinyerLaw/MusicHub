@@ -1,0 +1,20 @@
+filebeat.inputs:
+- type: filestream
+  id: docker-all
+  paths:
+  - /var/lib/docker/containers/*/*.log
+  parsers:
+  - container:
+      stream: all
+      format: docker
+  prospector.scanner.symlinks: true
+  prospector.scanner.fingerprint.length: 64
+processors:
+- add_docker_metadata:
+    host: unix:///var/run/docker.sock
+output.logstash:
+  hosts:
+  - logstash:5044
+logging.level: warning
+http.enabled: true
+http.host: 0.0.0.0
